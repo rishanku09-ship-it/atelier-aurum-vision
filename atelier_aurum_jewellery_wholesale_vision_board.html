@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Aurum — Wholesale Vision Board</title>
+
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            alabaster: '#FAF8F5',
+            ivory: '#FFFFFF',
+            stonehair: '#E7E1D8',
+            charcoal: '#1A1715',
+            taupe: '#78716C',
+            gold: {
+              DEFAULT: '#B69255',
+              dark: '#9E7B42',
+              light: '#D4B170',
+              soft: 'rgba(182, 146, 85, 0.12)',
+            },
+            obsidian: {
+              DEFAULT: '#0F0E0D',
+              card: '#181614',
+              border: '#2B2723',
+              ink: '#F4F0EA',
+              muted: '#A39A91',
+            }
+          },
+          transitionTimingFunction: {
+            editorial: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --bg-glass: rgba(250, 248, 245, 0.84);
+      --border-hairline: #E7E1D8;
+      --text-primary: #1A1715;
+      --text-secondary: #78716C;
+      --accent-gold: #B69255;
+      --accent-gold-hover: #9E7B42;
+      --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.dark {
+      --bg-canvas: #0F0E0D;
+      --bg-card: #181614;
+      --bg-glass: rgba(15, 14, 13, 0.84);
+      --border-hairline: #2B2723;
+      --text-primary: #F4F0EA;
+      --text-secondary: #A39A91;
+      --accent-gold: #D4B170;
+      --accent-gold-hover: #B69255;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      transition: background-color 0.45s var(--ease-editorial), color 0.45s var(--ease-editorial);
+      overflow-x: hidden;
+    }
+
+    /* Editorial Glass Navbar */
+    .glass-nav {
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    /* Staggered Load Reveal */
+    @keyframes fadeUpReveal {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal {
+      animation: fadeUpReveal 0.7s var(--ease-editorial) both;
+    }
+
+    /* Smooth Card & Tile Transitions */
+    .editorial-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      transition: transform 0.35s var(--ease-editorial),
+                  box-shadow 0.35s var(--ease-editorial),
+                  border-color 0.35s var(--ease-editorial),
+                  background-color 0.4s var(--ease-editorial);
+    }
+
+    .editorial-card:hover {
+      border-color: rgba(182, 146, 85, 0.45);
+      box-shadow: 0 12px 32px -12px rgba(26, 23, 21, 0.08);
+    }
+
+    html.dark .editorial-card:hover {
+      box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Image Tile Hover Zoom */
+    .vision-tile img {
+      transition: transform 0.75s var(--ease-editorial);
+    }
+    .vision-tile:hover img {
+      transform: scale(1.035);
+    }
+    .vision-tile .tile-overlay {
+      opacity: 0;
+      transition: opacity 0.45s var(--ease-editorial);
+    }
+    .vision-tile:hover .tile-overlay,
+    .vision-tile:focus-within .tile-overlay {
+      opacity: 1;
+    }
+
+    /* Drag & Drop Visual States */
+    .task-card.dragging {
+      opacity: 0.42;
+      transform: scale(0.98);
+      border-style: dashed;
+      border-color: var(--accent-gold);
+    }
+    .column-dropzone.drag-over {
+      background-color: rgba(182, 146, 85, 0.08);
+      outline: 1.5px dashed var(--accent-gold);
+      outline-offset: -2px;
+      border-radius: 1rem;
+    }
+
+    /* Slide-over Drawer & Modal Animations */
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease-editorial);
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.45s var(--ease-editorial);
+    }
+    .drawer-backdrop.open .drawer-panel {
+      transform: translateX(0);
+    }
+
+    .modal-panel {
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+      transition: opacity 0.35s var(--ease-editorial), transform 0.4s var(--ease-editorial);
+    }
+    .drawer-backdrop.open .modal-panel {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(182, 146, 85, 0.28);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(182, 146, 85, 0.5);
+    }
+
+    /* Animated Tab Underline */
+    .nav-tab {
+      position: relative;
+    }
+    .nav-tab::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1.5px;
+      background-color: var(--accent-gold);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.35s var(--ease-editorial);
+    }
+    .nav-tab.active::after {
+      transform: scaleX(1);
+    }
+
+    /* Presentation Mode hides editing chrome */
+    body.present-mode .edit-only {
+      display: none !important;
+    }
+
+    /* Inline editable subtle cue */
+    [contenteditable="true"]:focus {
+      outline: none;
+      box-shadow: 0 1px 0 0 var(--accent-gold);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-gold/20 selection:text-charcoal dark:selection:text-obsidian-ink">
+
+  <!-- ==================== STICKY GLASSMORPHIC HEADER ==================== -->
+  <header class="glass-nav sticky top-0 z-40 w-full transition-colors duration-300">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+
+        <!-- Left: Monogram & Editable Brand Title -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-full border border-gold/50 flex items-center justify-center shrink-0 bg-gold/5">
+            <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 2L19 9L12 22L5 9L12 2Z" stroke-linejoin="round"/>
+              <path d="M5 9H19" stroke-linecap="round"/>
+              <path d="M12 2L9 9L12 22L15 9L12 2Z" stroke-linejoin="round" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 id="brandTitle" contenteditable="true" spellcheck="false"
+                title="Click to edit brand title"
+                class="font-serif text-lg sm:text-xl font-semibold tracking-wide truncate cursor-text leading-tight">
+              Atelier Aurum — Wholesale Vision
+            </h1>
+            <p class="text-[11px] uppercase tracking-[0.18em] text-taupe dark:text-obsidian-muted hidden sm:block">
+              Rishanku &amp; Aaniya · Archival Plan
+            </p>
+          </div>
+        </div>
+
+        <!-- Center: View Mode Tabs (Desktop) -->
+        <nav class="hidden lg:flex items-center gap-6 text-xs font-medium tracking-wide uppercase" aria-label="View Modes">
+          <button onclick="setViewMode('overview')" data-view="overview" class="nav-tab active py-1.5 text-charcoal dark:text-obsidian-ink transition-colors">Overview</button>
+          <button onclick="setViewMode('tiles')" data-view="tiles" class="nav-tab py-1.5 text-taupe dark:text-obsidian-muted hover:text-charcoal dark:hover:text-obsidian-ink transition-colors">Image Tiles</button>
+          <button onclick="setViewMode('board')" data-view="board" class="nav-tab py-1.5 text-taupe dark:text-obsidian-muted hover:text-charcoal dark:hover:text-obsidian-ink transition-colors">Planning Board</button>
+          <button onclick="setViewMode('present')" data-view="present" class="nav-tab py-1.5 text-taupe dark:text-obsidian-muted hover:text-charcoal dark:hover:text-obsidian-ink transition-colors">Present</button>
+        </nav>
+
+        <!-- Right: Active Editor Switcher & Action Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Active Editor Pill -->
+          <button id="editorSwitchBtn" onclick="toggleActiveEditor()" title="Switch active co-founder"
+                  class="edit-only hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border border-stonehair dark:border-obsidian-border bg-white/70 dark:bg-obsidian-card/70 text-xs font-medium hover:border-gold/60 transition-all">
+            <span id="editorAvatarDot" class="w-2 h-2 rounded-full bg-gold"></span>
+            <span class="text-taupe dark:text-obsidian-muted">Editing as:</span>
+            <span id="activeEditorName" class="font-semibold text-charcoal dark:text-obsidian-ink">Rishanku</span>
+          </button>
+
+          <!-- Search Toggle -->
+          <button onclick="toggleQuickSearch()" title="Search board"
+                  class="p-2 rounded-full hover:bg-gold/10 text-taupe dark:text-obsidian-muted hover:text-charcoal dark:hover:text-obsidian-ink transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <!-- Co-Founder Scratchpad -->
+          <button onclick="openNotesDrawer()" title="Co-Founder Notes"
+                  class="p-2 rounded-full hover:bg-gold/10 text-taupe dark:text-obsidian-muted hover:text-charcoal dark:hover:text-obsidian-ink transition-colors relative">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h9l7-7V5a2 2 0 00-2-2z" stroke-linejoin="round"/>
+              <path d="M14 21v-7h7" stroke-linejoin="round"/>
+            </svg>
+            <span id="notesCountBadge" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-gold text-white text-[9px] font-bold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- Add Column -->
+          <button onclick="openAddColumnModal()" title="Add Planning Column"
+                  class="edit-only hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-stonehair dark:border-obsidian-border hover:border-gold text-xs font-medium transition-all">
+            <span>+ Column</span>
+          </button>
+
+          <!-- GitHub Sync & Save -->
+          <button onclick="openSyncModal()" title="GitHub Sync, JSON Backup & Export"
+                  class="edit-only inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian text-xs font-medium hover:opacity-90 transition-all relative shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="hidden sm:inline">GitHub Sync</span>
+            <span id="unsavedDot" class="hidden w-2 h-2 rounded-full bg-amber-400 dark:bg-obsidian animate-pulse"></span>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button onclick="toggleTheme()" title="Switch Light / Dark Theme"
+                  class="p-2 rounded-full hover:bg-gold/10 text-taupe dark:text-obsidian-muted hover:text-gold transition-colors">
+            <svg id="iconSun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke-linecap="round"/>
+            </svg>
+            <svg id="iconMoon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile View Switcher Bar -->
+      <div class="flex lg:hidden items-center justify-between gap-2 pb-2.5 pt-1 border-t border-stonehair/60 dark:border-obsidian-border/60 overflow-x-auto text-[11px] uppercase tracking-wider font-medium">
+        <div class="flex items-center gap-4">
+          <button onclick="setViewMode('overview')" data-view="overview" class="nav-tab active py-1">Overview</button>
+          <button onclick="setViewMode('tiles')" data-view="tiles" class="nav-tab py-1 text-taupe dark:text-obsidian-muted">Tiles</button>
+          <button onclick="setViewMode('board')" data-view="board" class="nav-tab py-1 text-taupe dark:text-obsidian-muted">Board</button>
+          <button onclick="setViewMode('present')" data-view="present" class="nav-tab py-1 text-taupe dark:text-obsidian-muted">Present</button>
+        </div>
+        <button onclick="toggleActiveEditor()" class="edit-only text-[11px] px-2.5 py-0.5 rounded-full border border-gold/40 text-gold shrink-0">
+          As: <span class="mobile-editor-name">Rishanku</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Remote Sync Conflict Banner (Hidden unless needed) -->
+  <div id="syncConflictBanner" class="hidden bg-gold/15 border-b border-gold/30 px-4 py-2.5 text-xs">
+    <div class="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <p class="text-charcoal dark:text-obsidian-ink">
+        <strong class="font-semibold">Newer GitHub Pages version detected:</strong> A newer <code class="font-mono">board-data.json</code> is live on the server, while you have local edits.
+      </p>
+      <div class="flex items-center gap-2">
+        <button onclick="applyRemoteData()" class="px-3 py-1 rounded-full bg-gold text-white font-medium hover:bg-gold-dark transition">Load Latest from GitHub</button>
+        <button onclick="dismissConflictBanner()" class="px-3 py-1 rounded-full border border-gold/40 hover:bg-gold/10 transition">Keep My Local Edits</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-12">
+
+    <!-- ==================== EDITORIAL HERO & NORTH STAR KPI STRIP ==================== -->
+    <section id="heroSection" class="reveal space-y-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-stonehair dark:border-obsidian-border pb-8">
+        <div class="max-w-3xl space-y-3">
+          <div class="flex items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-gold font-medium">
+            <span>Co-Founders' North Star</span>
+            <span class="w-8 h-px bg-gold/50"></span>
+            <span id="foundersSubtitle" contenteditable="true" spellcheck="false" class="cursor-text">Rishanku &amp; Aaniya · Jewellery Wholesale Atelier</span>
+          </div>
+          <h2 id="visionManifesto" contenteditable="true" spellcheck="false"
+              title="Click to edit your vision statement"
+              class="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-normal leading-[1.18] text-charcoal dark:text-obsidian-ink cursor-text">
+            Crafting India’s most coveted quiet-luxury demi-fine &amp; festive wholesale jewellery house—engineered for modern boutiques.
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs text-taupe dark:text-obsidian-muted shrink-0">
+          <span id="lastSavedLabel">Saved locally</span>
+          <span class="w-1 h-1 rounded-full bg-gold/60"></span>
+          <button onclick="openNotesDrawer()" class="hover:text-gold transition-colors underline underline-offset-4">Shared Scratchpad</button>
+        </div>
+      </div>
+
+      <!-- 4 Editable North Star KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: Target Launch Date -->
+        <div class="editorial-card rounded-2xl p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-[0.16em] text-taupe dark:text-obsidian-muted font-medium">Target Launch Date</span>
+            <span id="launchCountdownBadge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-gold/10 text-gold">...</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-2">
+            <input id="kpiLaunchDate" type="date"
+                   onchange="updateKPI('launchDate', this.value)"
+                   class="font-serif text-2xl sm:text-3xl font-medium bg-transparent border-none focus:outline-none text-charcoal dark:text-obsidian-ink cursor-pointer w-full" />
+          </div>
+          <p class="text-[11px] text-taupe dark:text-obsidian-muted">First B2B lookbook &amp; wholesale dispatch</p>
+        </div>
+
+        <!-- KPI 2: Monthly Revenue Target -->
+        <div class="editorial-card rounded-2xl p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-[0.16em] text-taupe dark:text-obsidian-muted font-medium">Monthly Revenue Goal</span>
+            <span class="text-gold text-xs">INR</span>
+          </div>
+          <div id="kpiRevenue" contenteditable="true" spellcheck="false"
+               onblur="updateKPI('revenueTarget', this.innerText.trim())"
+               class="font-serif text-3xl sm:text-4xl font-medium text-charcoal dark:text-obsidian-ink cursor-text">
+            ₹5,00,000
+          </div>
+          <p class="text-[11px] text-taupe dark:text-obsidian-muted">Recurring B2B wholesale billing</p>
+        </div>
+
+        <!-- KPI 3: Target B2B Retail Partners -->
+        <div class="editorial-card rounded-2xl p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-[0.16em] text-taupe dark:text-obsidian-muted font-medium">Target B2B Partners</span>
+            <span class="text-gold text-xs">Active</span>
+          </div>
+          <div id="kpiPartners" contenteditable="true" spellcheck="false"
+               onblur="updateKPI('partnerTarget', this.innerText.trim())"
+               class="font-serif text-3xl sm:text-4xl font-medium text-charcoal dark:text-obsidian-ink cursor-text">
+            40 Boutiques
+          </div>
+          <p class="text-[11px] text-taupe dark:text-obsidian-muted">Pan-India &amp; Instagram retail stockists</p>
+        </div>
+
+        <!-- KPI 4: Launch Readiness Progress -->
+        <div class="editorial-card rounded-2xl p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-[0.16em] text-taupe dark:text-obsidian-muted font-medium">Launch Readiness</span>
+            <span id="kpiTasksFraction" class="text-[11px] font-medium text-gold">0 / 0 Done</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="kpiReadinessPercent" class="font-serif text-3xl sm:text-4xl font-medium text-charcoal dark:text-obsidian-ink">0%</span>
+            <span class="text-xs text-taupe dark:text-obsidian-muted">complete</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-stonehair dark:bg-obsidian-border overflow-hidden">
+            <div id="kpiReadinessBar" class="h-full rounded-full bg-gold transition-all duration-700 ease-editorial" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISUAL MOODBOARD (IMAGE TILES) ==================== -->
+    <section id="tilesSection" class="reveal space-y-6" style="animation-delay: 80ms;">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-gold font-medium mb-1">Visual Direction</p>
+          <h3 class="font-serif text-2xl sm:text-3xl font-medium">Curated Vision Tiles</h3>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Category Filter Chips -->
+          <div id="tileFilterChips" class="flex flex-wrap items-center gap-1.5">
+            <!-- Rendered via JS -->
+          </div>
+          <button onclick="openTileEditor(null)"
+                  class="edit-only inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gold text-white text-xs font-medium hover:bg-gold-dark transition-all shadow-sm ml-1">
+            <span>+ Add Image Tile</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Bento / Editorial Grid -->
+      <div id="imageTilesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-[240px] gap-4">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+    <!-- ==================== WHOLESALE PLANNING BOARD (COLUMNS) ==================== -->
+    <section id="boardSection" class="reveal space-y-6" style="animation-delay: 140ms;">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-gold font-medium mb-1">Execution Blueprint</p>
+          <h3 class="font-serif text-2xl sm:text-3xl font-medium">Wholesale Launch &amp; Operations Board</h3>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative">
+            <input id="boardSearchInput" type="text" placeholder="Search tasks, SKUs, cities..."
+                   oninput="renderColumns()"
+                   class="pl-8 pr-3 py-1.5 text-xs rounded-full border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card focus:outline-none focus:border-gold w-52 sm:w-60 transition-colors" />
+            <svg class="w-3.5 h-3.5 text-taupe absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <select id="filterAssignee" onchange="renderColumns()"
+                  class="px-3 py-1.5 text-xs rounded-full border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card focus:outline-none focus:border-gold cursor-pointer">
+            <option value="All">Assignee: All</option>
+            <option value="Rishanku">Rishanku</option>
+            <option value="Aaniya">Aaniya</option>
+            <option value="Both">Both</option>
+          </select>
+
+          <select id="filterStatus" onchange="renderColumns()"
+                  class="px-3 py-1.5 text-xs rounded-full border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card focus:outline-none focus:border-gold cursor-pointer">
+            <option value="All">Status: All</option>
+            <option value="Idea">Idea</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Approved">Approved</option>
+            <option value="Done">Done</option>
+          </select>
+
+          <button onclick="openAddColumnModal()"
+                  class="edit-only inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border border-gold/50 text-gold hover:bg-gold hover:text-white text-xs font-medium transition-all">
+            + Add Column
+          </button>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable / Responsive Columns Container -->
+      <div id="columnsContainer" class="flex gap-5 overflow-x-auto pb-6 items-start snap-x snap-mandatory">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-stonehair dark:border-obsidian-border py-8 mt-8 text-center text-xs text-taupe dark:text-obsidian-muted">
+    <p class="font-serif italic text-sm text-charcoal dark:text-obsidian-ink mb-1">Atelier Aurum · Crafted for Rishanku &amp; Aaniya</p>
+    <p>Hosted on GitHub Pages · Auto-saved locally &amp; syncable via <code class="font-mono text-[11px]">board-data.json</code></p>
+  </footer>
+
+  <!-- ==================== SLIDE-OVER: TASK DETAIL & EDIT DRAWER ==================== -->
+  <div id="taskDrawerBackdrop" class="drawer-backdrop fixed inset-0 z-50 bg-charcoal/40 dark:bg-black/65 backdrop-blur-xs flex justify-end" onclick="if(event.target===this) closeTaskDrawer()">
+    <div class="drawer-panel w-full max-w-lg bg-alabaster dark:bg-obsidian h-full shadow-2xl border-l border-stonehair dark:border-obsidian-border flex flex-col">
+      <div class="px-6 py-5 border-b border-stonehair dark:border-obsidian-border flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold">Planning Item</p>
+          <h4 class="font-serif text-2xl font-medium">Edit Card Details</h4>
+        </div>
+        <button onclick="closeTaskDrawer()" class="p-2 rounded-full hover:bg-gold/10 text-taupe transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-6 space-y-5">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1.5">Title</label>
+          <input id="editTaskTitle" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-sm font-medium focus:outline-none focus:border-gold" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1.5">Status</label>
+            <select id="editTaskStatus" class="w-full px-3 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold">
+              <option value="Idea">Idea</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Approved">Approved</option>
+              <option value="Done">Done</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1.5">Priority</label>
+            <select id="editTaskPriority" class="w-full px-3 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1.5">Assignee</label>
+            <select id="editTaskAssignee" class="w-full px-3 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold">
+              <option value="Both">Both</option>
+              <option value="Rishanku">Rishanku</option>
+              <option value="Aaniya">Aaniya</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1.5">Budget / Cost (₹)</label>
+            <input id="editTaskBudget" type="text" placeholder="e.g. ₹25,000" class="w-full px-3.5 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1.5">Reference Link URL</label>
+            <input id="editTaskLink" type="url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1.5">Mini Thumbnail URL (Optional)</label>
+          <input id="editTaskThumb" type="text" placeholder="Paste image URL..." class="w-full px-3.5 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1.5">Notes &amp; Specifications</label>
+          <textarea id="editTaskNotes" rows="4" placeholder="Add karigar contacts, MOQ terms, plating microns, or ideas..." class="w-full px-3.5 py-2.5 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs leading-relaxed focus:outline-none focus:border-gold"></textarea>
+        </div>
+
+        <!-- Sub-tasks Checklist -->
+        <div class="space-y-2.5">
+          <label class="block text-[11px] uppercase tracking-wider text-taupe">Sub-Tasks Checklist</label>
+          <div id="editSubtasksList" class="space-y-2"></div>
+          <div class="flex gap-2">
+            <input id="newSubtaskInput" type="text" placeholder="Add a sub-task..." onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtaskToDrawer();}"
+                   class="flex-1 px-3 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+            <button onclick="addSubtaskToDrawer()" class="px-3.5 py-2 rounded-xl bg-gold/15 text-gold hover:bg-gold hover:text-white text-xs font-medium transition-colors">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-stonehair dark:border-obsidian-border flex items-center justify-between gap-3 bg-white/60 dark:bg-obsidian-card/60">
+        <button onclick="deleteCurrentTask()" class="px-3.5 py-2 rounded-full text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">Delete Card</button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeTaskDrawer()" class="px-4 py-2 rounded-full border border-stonehair dark:border-obsidian-border text-xs font-medium hover:border-gold transition-colors">Cancel</button>
+          <button onclick="saveTaskFromDrawer()" class="px-5 py-2 rounded-full bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian text-xs font-medium hover:opacity-90 transition-opacity">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE-OVER: IMAGE TILE EDITOR & LIGHTBOX ==================== -->
+  <div id="tileDrawerBackdrop" class="drawer-backdrop fixed inset-0 z-50 bg-charcoal/45 dark:bg-black/70 backdrop-blur-xs flex justify-end" onclick="if(event.target===this) closeTileEditor()">
+    <div class="drawer-panel w-full max-w-lg bg-alabaster dark:bg-obsidian h-full shadow-2xl border-l border-stonehair dark:border-obsidian-border flex flex-col">
+      <div class="px-6 py-5 border-b border-stonehair dark:border-obsidian-border flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold">Visual Moodboard</p>
+          <h4 id="tileDrawerHeading" class="font-serif text-2xl font-medium">Curate Image Tile</h4>
+        </div>
+        <button onclick="closeTileEditor()" class="p-2 rounded-full hover:bg-gold/10 text-taupe transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-6 space-y-5">
+        <!-- Live Preview -->
+        <div class="rounded-2xl overflow-hidden border border-stonehair dark:border-obsidian-border aspect-[4/3] bg-stonehair/30 dark:bg-obsidian-card relative">
+          <img id="tilePreviewImg" src="" alt="Preview" class="w-full h-full object-cover" />
+        </div>
+
+        <!-- Drag & Drop / File Upload Zone -->
+        <div id="tileUploadZone"
+             ondragover="event.preventDefault(); this.classList.add('border-gold','bg-gold/5');"
+             ondragleave="this.classList.remove('border-gold','bg-gold/5');"
+             ondrop="handleTileFileDrop(event)"
+             onclick="document.getElementById('tileFileInput').click()"
+             class="border-2 border-dashed border-stonehair dark:border-obsidian-border rounded-2xl p-4 text-center cursor-pointer hover:border-gold transition-colors">
+          <input id="tileFileInput" type="file" accept="image/*" class="hidden" onchange="handleTileFileSelect(event)" />
+          <p class="text-xs font-medium text-charcoal dark:text-obsidian-ink">Drop an image here or <span class="text-gold underline">browse device</span></p>
+          <p class="text-[11px] text-taupe mt-0.5">Auto-compressed for fast GitHub &amp; localStorage sync</p>
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1.5">Or Paste Image URL</label>
+          <input id="tileUrlInput" type="text" placeholder="https://images.unsplash.com/..." oninput="updateTilePreviewFromUrl(this.value)"
+                 class="w-full px-3.5 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1.5">Title</label>
+          <input id="tileTitleInput" type="text" placeholder="e.g. 18k Anti-Tarnish Sculptural Cuffs"
+                 class="w-full px-3.5 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-sm font-medium focus:outline-none focus:border-gold" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1.5">Category</label>
+            <select id="tileCategoryInput" class="w-full px-3 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold">
+              <option value="Collections">Collections</option>
+              <option value="Packaging">Packaging</option>
+              <option value="Brand Vibe">Brand Vibe</option>
+              <option value="Sourcing">Sourcing</option>
+              <option value="Display">Display</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1.5">Tile Size</label>
+            <select id="tileSizeInput" class="w-full px-3 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold">
+              <option value="normal">Normal (1×1)</option>
+              <option value="wide">Wide (2×1)</option>
+              <option value="tall">Tall (1×2)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1.5">Vision Note</label>
+          <textarea id="tileCaptionInput" rows="2" placeholder="Why this inspires our wholesale line..."
+                    class="w-full px-3.5 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold"></textarea>
+        </div>
+
+        <!-- Reorder Controls (only for existing tiles) -->
+        <div id="tileReorderRow" class="hidden flex items-center justify-between pt-2 border-t border-stonehair dark:border-obsidian-border">
+          <span class="text-[11px] uppercase tracking-wider text-taupe">Position</span>
+          <div class="flex gap-2">
+            <button onclick="moveCurrentTile(-1)" class="px-3 py-1 rounded-full border border-stonehair dark:border-obsidian-border text-xs hover:border-gold transition">← Move Left</button>
+            <button onclick="moveCurrentTile(1)" class="px-3 py-1 rounded-full border border-stonehair dark:border-obsidian-border text-xs hover:border-gold transition">Move Right →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-stonehair dark:border-obsidian-border flex items-center justify-between gap-3 bg-white/60 dark:bg-obsidian-card/60">
+        <button id="deleteTileBtn" onclick="deleteCurrentTile()" class="px-3.5 py-2 rounded-full text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">Delete Tile</button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeTileEditor()" class="px-4 py-2 rounded-full border border-stonehair dark:border-obsidian-border text-xs font-medium hover:border-gold transition-colors">Cancel</button>
+          <button onclick="saveTileFromEditor()" class="px-5 py-2 rounded-full bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian text-xs font-medium hover:opacity-90 transition-opacity">Save Tile</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE-OVER: CO-FOUNDER NOTES SCRATCHPAD ==================== -->
+  <div id="notesDrawerBackdrop" class="drawer-backdrop fixed inset-0 z-50 bg-charcoal/40 dark:bg-black/65 backdrop-blur-xs flex justify-end" onclick="if(event.target===this) closeNotesDrawer()">
+    <div class="drawer-panel w-full max-w-md bg-alabaster dark:bg-obsidian h-full shadow-2xl border-l border-stonehair dark:border-obsidian-border flex flex-col">
+      <div class="px-6 py-5 border-b border-stonehair dark:border-obsidian-border flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold">Rishanku &amp; Aaniya</p>
+          <h4 class="font-serif text-2xl font-medium">Co-Founder Scratchpad</h4>
+        </div>
+        <button onclick="closeNotesDrawer()" class="p-2 rounded-full hover:bg-gold/10 text-taupe transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div id="notesListContainer" class="flex-1 overflow-y-auto p-6 space-y-3">
+        <!-- Rendered via JS -->
+      </div>
+
+      <div class="p-5 border-t border-stonehair dark:border-obsidian-border bg-white/70 dark:bg-obsidian-card/70 space-y-2.5">
+        <textarea id="newNoteInput" rows="2" placeholder="Jot down a quick supplier lead, pricing idea, or reminder..."
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian text-xs focus:outline-none focus:border-gold"></textarea>
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] text-taupe">Posting as <strong id="noteAuthorLabel" class="text-gold">Rishanku</strong></span>
+          <button onclick="addFounderNote()" class="px-4 py-1.5 rounded-full bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian text-xs font-medium hover:opacity-90 transition">Add Note</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GITHUB PAGES SYNC & EXPORT ==================== -->
+  <div id="syncModalBackdrop" class="drawer-backdrop fixed inset-0 z-50 bg-charcoal/50 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeSyncModal()">
+    <div class="modal-panel w-full max-w-xl bg-alabaster dark:bg-obsidian rounded-3xl shadow-2xl border border-stonehair dark:border-obsidian-border overflow-hidden">
+      <div class="px-6 py-5 border-b border-stonehair dark:border-obsidian-border flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold">Collaboration &amp; Hosting</p>
+          <h4 class="font-serif text-2xl font-medium">GitHub Pages Sync &amp; Backup</h4>
+        </div>
+        <button onclick="closeSyncModal()" class="p-2 rounded-full hover:bg-gold/10 text-taupe transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="flex border-b border-stonehair dark:border-obsidian-border px-6 gap-6 text-xs font-medium">
+        <button onclick="switchSyncTab('github')" data-synctab="github" class="sync-tab py-3 border-b-2 border-gold text-charcoal dark:text-obsidian-ink">Direct GitHub Sync</button>
+        <button onclick="switchSyncTab('json')" data-synctab="json" class="sync-tab py-3 border-b-2 border-transparent text-taupe hover:text-charcoal dark:hover:text-obsidian-ink">JSON Backup</button>
+        <button onclick="switchSyncTab('html')" data-synctab="html" class="sync-tab py-3 border-b-2 border-transparent text-taupe hover:text-charcoal dark:hover:text-obsidian-ink">Export Standalone HTML</button>
+      </div>
+
+      <div class="p-6 max-h-[70vh] overflow-y-auto">
+        <!-- Tab 1: Direct GitHub Sync -->
+        <div id="syncTabGithub" class="space-y-4">
+          <p class="text-xs text-taupe dark:text-obsidian-muted leading-relaxed">
+            Connect your GitHub repository so Rishanku &amp; Aaniya can push and pull live updates directly from this page. Your token is stored <strong>only</strong> in your browser's localStorage.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1">GitHub Username</label>
+              <input id="ghUser" type="text" placeholder="e.g. rishanku" class="w-full px-3 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1">Repository Name</label>
+              <input id="ghRepo" type="text" placeholder="e.g. jewellery-vision-board" class="w-full px-3 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1">Branch</label>
+              <input id="ghBranch" type="text" value="main" class="w-full px-3 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1">Data File Path</label>
+              <input id="ghPath" type="text" value="board-data.json" class="w-full px-3 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1">Personal Access Token (Contents: Read &amp; Write)</label>
+            <input id="ghToken" type="password" placeholder="ghp_... or github_pat_..." class="w-full px-3 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+          </div>
+          <div id="ghStatusMsg" class="hidden text-xs px-3.5 py-2.5 rounded-xl"></div>
+          <div class="flex flex-wrap items-center gap-2.5 pt-2">
+            <button onclick="pushToGitHub()" class="flex-1 px-4 py-2.5 rounded-full bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian text-xs font-medium hover:opacity-90 transition">Push Updates to GitHub</button>
+            <button onclick="pullFromGitHub()" class="flex-1 px-4 py-2.5 rounded-full border border-stonehair dark:border-obsidian-border hover:border-gold text-xs font-medium transition">Pull Latest from GitHub</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: JSON Backup -->
+        <div id="syncTabJson" class="hidden space-y-4">
+          <p class="text-xs text-taupe dark:text-obsidian-muted leading-relaxed">
+            Download your complete vision board as <code class="font-mono">board-data.json</code> and commit it to your GitHub Pages repo, or import a JSON file shared by your co-founder.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="downloadJsonBackup()" class="p-4 rounded-2xl border border-stonehair dark:border-obsidian-border hover:border-gold text-left transition-all bg-white dark:bg-obsidian-card">
+              <p class="text-xs font-semibold mb-1">Download board-data.json</p>
+              <p class="text-[11px] text-taupe">Save all tiles, columns, KPIs &amp; notes</p>
+            </button>
+            <label class="p-4 rounded-2xl border border-stonehair dark:border-obsidian-border hover:border-gold text-left transition-all bg-white dark:bg-obsidian-card cursor-pointer">
+              <p class="text-xs font-semibold mb-1">Import board-data.json</p>
+              <p class="text-[11px] text-taupe">Restore from a saved JSON file</p>
+              <input type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Tab 3: Export Standalone HTML -->
+        <div id="syncTabHtml" class="hidden space-y-4">
+          <p class="text-xs text-taupe dark:text-obsidian-muted leading-relaxed">
+            Generate a brand-new single <code class="font-mono">index.html</code> file with all your current edits, custom images, and tasks baked in as the default state.
+          </p>
+          <button onclick="exportStandaloneHtml()" class="w-full py-2.5 rounded-full bg-gold text-white text-xs font-medium hover:bg-gold-dark transition shadow-sm">
+            Download Updated index.html
+          </button>
+          <div class="rounded-2xl bg-white dark:bg-obsidian-card border border-stonehair dark:border-obsidian-border p-4 space-y-2 text-xs">
+            <p class="font-semibold text-charcoal dark:text-obsidian-ink">3-Step GitHub Pages Deployment</p>
+            <ol class="list-decimal list-inside space-y-1 text-taupe dark:text-obsidian-muted text-[11px] leading-relaxed">
+              <li>Create a new GitHub repository (e.g. <code class="font-mono">atelier-aurum-vision</code>) and upload this <code class="font-mono">index.html</code>.</li>
+              <li>Go to <strong>Settings → Pages</strong>, set Source to <strong>Deploy from a branch</strong> (<code class="font-mono">main</code> / <code class="font-mono">/root</code>), and click Save.</li>
+              <li>Share the live URL with Aaniya &amp; connect <strong>Direct GitHub Sync</strong> above for live two-way updates!</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD COLUMN ==================== -->
+  <div id="addColModalBackdrop" class="drawer-backdrop fixed inset-0 z-50 bg-charcoal/45 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeAddColumnModal()">
+    <div class="modal-panel w-full max-w-md bg-alabaster dark:bg-obsidian rounded-3xl shadow-2xl border border-stonehair dark:border-obsidian-border p-6 space-y-4">
+      <div>
+        <p class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold">Planning Board</p>
+        <h4 class="font-serif text-2xl font-medium">Add New Column</h4>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1">Column Title</label>
+          <input id="newColTitle" type="text" placeholder="e.g. Exhibitions & Trade Shows" class="w-full px-3.5 py-2.5 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-sm focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-taupe mb-1">Short Subtitle</label>
+          <input id="newColSubtitle" type="text" placeholder="e.g. IIJS, regional pop-ups & B2B trunk shows" class="w-full px-3.5 py-2 rounded-xl border border-stonehair dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeAddColumnModal()" class="px-4 py-2 rounded-full border border-stonehair dark:border-obsidian-border text-xs font-medium">Cancel</button>
+        <button onclick="confirmAddColumn()" class="px-5 py-2 rounded-full bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian text-xs font-medium">Create Column</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOM CONFIRMATION ==================== -->
+  <div id="confirmModalBackdrop" class="drawer-backdrop fixed inset-0 z-50 bg-charcoal/45 dark:bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="modal-panel w-full max-w-sm bg-alabaster dark:bg-obsidian rounded-3xl shadow-2xl border border-stonehair dark:border-obsidian-border p-6 space-y-4">
+      <h4 id="confirmModalTitle" class="font-serif text-2xl font-medium">Confirm Action</h4>
+      <p id="confirmModalMessage" class="text-xs text-taupe dark:text-obsidian-muted leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="resolveConfirm(false)" class="px-4 py-2 rounded-full border border-stonehair dark:border-obsidian-border text-xs font-medium">Cancel</button>
+        <button onclick="resolveConfirm(true)" class="px-4 py-2 rounded-full bg-red-600 text-white text-xs font-medium hover:bg-red-700 transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /* =========================================================================
+       1. BESPOKE LUXURY SVG FALLBACK GENERATOR (NEVER BROKEN IMAGES)
+       ========================================================================= */
+    function createLuxuryFallbackSvg(title, category) {
+      const safeTitle = (title || 'Atelier Aurum').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const safeCat = (category || 'Editorial').toUpperCase();
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F6F1E9"/>
+              <stop offset="100%" stop-color="#EAE1D3"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="600" fill="url(#bg)"/>
+          <rect x="28" y="28" width="744" height="544" fill="none" stroke="#B69255" stroke-width="1" opacity="0.45"/>
+          <circle cx="400" cy="255" r="88" fill="none" stroke="#B69255" stroke-width="1.2" opacity="0.65"/>
+          <path d="M400 185 L442 255 L400 325 L358 255 Z" fill="none" stroke="#9E7B42" stroke-width="1.4"/>
+          <text x="400" y="398" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#1A1715">${safeTitle}</text>
+          <text x="400" y="428" text-anchor="middle" font-family="sans-serif" font-size="11" letter-spacing="4" fill="#9E7B42">${safeCat}</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
+    }
+
+    /* =========================================================================
+       2. DEFAULT EMBEDDED DATASET (REPLACED AUTOMATICALLY ON STANDALONE EXPORT)
+       ========================================================================= */
+    const DEFAULT_BOARD_DATA = /*__BOARD_DATA_START__*/{
+      updatedAt: "2026-12-21T08:00:00.000Z",
+      meta: {
+        brandTitle: "Atelier Aurum — Wholesale Vision",
+        foundersSubtitle: "Rishanku & Aaniya · Jewellery Wholesale Atelier",
+        manifesto: "Crafting India’s most coveted quiet-luxury demi-fine & festive wholesale jewellery house—engineered for modern boutiques.",
+        launchDate: "2027-03-15",
+        revenueTarget: "₹5,00,000",
+        partnerTarget: "40 Boutiques"
+      },
+      tiles: [
+        {
+          id: "tile-1",
+          title: "18k Anti-Tarnish Sculptural Gold",
+          category: "Collections",
+          caption: "Waterproof PVD-plated daily wear hoops, snake chains & minimalist cuffs.",
+          size: "wide",
+          addedBy: "Aaniya",
+          imageUrl: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          id: "tile-2",
+          title: "Heirloom Kundan & Pearl Drops",
+          category: "Collections",
+          caption: "High-margin festive bridal & cocktail earrings sourced from Jaipur karigars.",
+          size: "tall",
+          addedBy: "Rishanku",
+          imageUrl: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=900&q=80"
+        },
+        {
+          id: "tile-3",
+          title: "Alabaster & Champagne Velvet Pouches",
+          category: "Packaging",
+          caption: "Signature debossed suede pouches + anti-tarnish zip locks for B2B unboxing.",
+          size: "normal",
+          addedBy: "Aaniya",
+          imageUrl: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=900&q=80"
+        },
+        {
+          id: "tile-4",
+          title: "Editorial Kinfolk Lookbook Mood",
+          category: "Brand Vibe",
+          caption: "Warm travertine stone, soft natural shadows & understated typography.",
+          size: "normal",
+          addedBy: "Aaniya",
+          imageUrl: "https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=80"
+        },
+        {
+          id: "tile-5",
+          title: "Jaipur & Rajkot Karigar Craft",
+          category: "Sourcing",
+          caption: "Direct workshop partnerships for custom brass casting & micron gold plating.",
+          size: "normal",
+          addedBy: "Rishanku",
+          imageUrl: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=900&q=80"
+        },
+        {
+          id: "tile-6",
+          title: "Boutique Countertop Display Trays",
+          category: "Display",
+          caption: "Linen-wrapped display busts & risers offered as a complimentary starter kit.",
+          size: "normal",
+          addedBy: "Rishanku",
+          imageUrl: "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?auto=format&fit=crop&w=900&q=80"
+        },
+        {
+          id: "tile-7",
+          title: "Statement Solitaire & Tennis Sets",
+          category: "Collections",
+          caption: "AAA cubic zirconia & moissanite-look partywear lines for urban boutiques.",
+          size: "wide",
+          addedBy: "Aaniya",
+          imageUrl: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=1000&q=80"
+        },
+        {
+          id: "tile-8",
+          title: "Wholesale Sample Kit Presentation",
+          category: "Packaging",
+          caption: "Curated 12-piece discovery box with laminated wholesale rate card & QR catalog.",
+          size: "normal",
+          addedBy: "Rishanku",
+          imageUrl: "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?auto=format&fit=crop&w=900&q=80"
+        }
+      ],
+      columns: [
+        {
+          id: "col-brand",
+          title: "Brand Identity & Aesthetic",
+          subtitle: "Positioning, naming, lookbook & visual language",
+          cards: [
+            {
+              id: "card-1",
+              title: "Finalize Brand Name & Trademark Search",
+              notes: "Shortlist 3 quiet-luxury names (Atelier Aurum, Maison Sona, Verve & Gold). Check Class 14 trademark availability.",
+              status: "In Progress",
+              priority: "High",
+              assignee: "Both",
+              budget: "₹9,500",
+              link: "",
+              thumb: "",
+              subtasks: [
+                { text: "Verify domain & Instagram handle availability", done: true },
+                { text: "Run IP India Class 14 public search", done: false }
+              ]
+            },
+            {
+              id: "card-2",
+              title: "Define USP: 18k Anti-Tarnish + Festive Fusion",
+              notes: "Position as a reliable, boutique-ready B2B supplier with low MOQs (10 pcs/style) and studio-grade product photos included.",
+              status: "Approved",
+              priority: "High",
+              assignee: "Aaniya",
+              budget: "",
+              link: "",
+              thumb: "",
+              subtasks: []
+            },
+            {
+              id: "card-3",
+              title: "Minimalist Logo, Monogram & Lookbook PDF",
+              notes: "Create monochrome + champagne-gold brand kit and a 20-page digital wholesale lookbook with clickable WhatsApp order links.",
+              status: "Idea",
+              priority: "Medium",
+              assignee: "Aaniya",
+              budget: "₹15,000",
+              link: "",
+              thumb: "",
+              subtasks: []
+            }
+          ]
+        },
+        {
+          id: "col-sourcing",
+          title: "Sourcing & Karigars",
+          subtitle: "Jaipur, Rajkot, Surat, Mumbai & Delhi hubs",
+          cards: [
+            {
+              id: "card-4",
+              title: "Shortlist 10 Verified Suppliers (Jaipur & Rajkot)",
+              notes: "Jaipur for Kundan/Meenakari & brass semi-precious; Rajkot for imitation gold & temple jewellery; Surat for AD/CZ stones.",
+              status: "In Progress",
+              priority: "High",
+              assignee: "Rishanku",
+              budget: "₹20,000",
+              link: "",
+              thumb: "",
+              subtasks: [
+                { text: "Collect WhatsApp catalogs from 5 Jaipur workshops", done: true },
+                { text: "Plan 3-day sourcing trip to Zaveri Bazaar & Sadar Bazar", done: false }
+              ]
+            },
+            {
+              id: "card-5",
+              title: "Plating & 14-Day Anti-Tarnish Sample Test",
+              notes: "Test 316L stainless steel PVD plating vs brass micron plating with perfume, sweat, and water exposure before bulk ordering.",
+              status: "Idea",
+              priority: "High",
+              assignee: "Both",
+              budget: "₹12,000",
+              link: "",
+              thumb: "",
+              subtasks: []
+            },
+            {
+              id: "card-6",
+              title: "Negotiate MOQ & Custom Branding Terms",
+              notes: "Target 20–30 pcs MOQ per SKU for launch, 15-day restock lead time, and defect replacement guarantee.",
+              status: "Idea",
+              priority: "Medium",
+              assignee: "Rishanku",
+              budget: "",
+              link: "",
+              thumb: "",
+              subtasks: []
+            }
+          ]
+        },
+        {
+          id: "col-catalog",
+          title: "Product Catalog & Pricing",
+          subtitle: "Hero SKUs, margin slabs & SKU coding",
+          cards: [
+            {
+              id: "card-7",
+              title: "Curate Launch Lineup (40 Hero SKUs)",
+              notes: "15 Minimal Daily Wear (anti-tarnish), 12 Statement Earrings, 8 Kundan/Festive Chokers, 5 Bridal/Cocktail Sets.",
+              status: "In Progress",
+              priority: "High",
+              assignee: "Aaniya",
+              budget: "₹1,50,000",
+              link: "",
+              thumb: "",
+              subtasks: [
+                { text: "Finalize 15 evergreen hoops & chains", done: true },
+                { text: "Select festive bridal hero pieces", done: false }
+              ]
+            },
+            {
+              id: "card-8",
+              title: "Build Wholesale Margin & Tiered Slab Sheet",
+              notes: "Calculate landed cost + packaging + GST. Set slabs: 10–49 pcs (45% margin), 50–99 pcs (38% margin), 100+ pcs (32% margin).",
+              status: "Approved",
+              priority: "High",
+              assignee: "Rishanku",
+              budget: "",
+              link: "",
+              thumb: "",
+              subtasks: []
+            },
+            {
+              id: "card-9",
+              title: "Standardize SKU Coding System",
+              notes: "Format: AA-[CAT]-[MAT]-[001] (e.g., AA-ER-PVD-014 for Anti-Tarnish Earring #14) for clean inventory & invoicing.",
+              status: "Done",
+              priority: "Low",
+              assignee: "Rishanku",
+              budget: "",
+              link: "",
+              thumb: "",
+              subtasks: []
+            }
+          ]
+        },
+        {
+          id: "col-sales",
+          title: "B2B Buyers & Sales Channels",
+          subtitle: "Boutiques, WhatsApp B2B, Instagram & portals",
+          cards: [
+            {
+              id: "card-10",
+              title: "Build 150-Boutique Outreach Database",
+              notes: "Target Instagram jewellery stores, multi-designer boutiques in Delhi NCR, Mumbai, Bangalore, Pune, and Chandigarh.",
+              status: "In Progress",
+              priority: "High",
+              assignee: "Aaniya",
+              budget: "",
+              link: "",
+              thumb: "",
+              subtasks: [
+                { text: "Scrape 50 Delhi & Mumbai Instagram boutiques", done: true },
+                { text: "Draft warm B2B DM & WhatsApp intro script", done: false }
+              ]
+            },
+            {
+              id: "card-11",
+              title: "Launch ₹4,999 Wholesale Sample Discovery Kit",
+              notes: "Low-friction 12-piece trial box for new boutique buyers; adjustable against their first ₹25,000 bulk order.",
+              status: "Approved",
+              priority: "High",
+              assignee: "Both",
+              budget: "",
+              link: "",
+              thumb: "",
+              subtasks: []
+            },
+            {
+              id: "card-12",
+              title: "WhatsApp Business Catalog & IndiaMART Listing",
+              notes: "Set up automated B2B catalog broadcasts every Friday for new arrivals + verified seller profile on IndiaMART/Udaan.",
+              status: "Idea",
+              priority: "Medium",
+              assignee: "Rishanku",
+              budget: "₹18,000",
+              link: "",
+              thumb: "",
+              subtasks: []
+            }
+          ]
+        },
+        {
+          id: "col-packaging",
+          title: "Packaging & Logistics",
+          subtitle: "Unboxing, protection, barcodes & couriers",
+          cards: [
+            {
+              id: "card-13",
+              title: "Source Branded Velvet Pouches & Anti-Tarnish Zips",
+              notes: "Order 500 alabaster/taupe suede pouches with gold foil logo + thick 4-mil anti-tarnish polybags for transit.",
+              status: "Idea",
+              priority: "Medium",
+              assignee: "Aaniya",
+              budget: "₹22,000",
+              link: "",
+              thumb: "",
+              subtasks: []
+            },
+            {
+              id: "card-14",
+              title: "B2B Corrugated Boxes, Barcode Tags & Courier Setup",
+              notes: "Onboard Shiprocket / BlueDart / Delhivery with transit insurance for high-value wholesale parcels. Print thermal SKU labels.",
+              status: "Idea",
+              priority: "Medium",
+              assignee: "Rishanku",
+              budget: "₹8,000",
+              link: "",
+              thumb: "",
+              subtasks: []
+            }
+          ]
+        },
+        {
+          id: "col-ops",
+          title: "Legal, Finance & Launch Ops",
+          subtitle: "GST, Udyam, banking, invoicing & policies",
+          cards: [
+            {
+              id: "card-15",
+              title: "GST, Udyam Registration & Current Account",
+              notes: "Register partnership/LLP entity, obtain GSTIN (3% GST on imitation/precious rules check with CA), open current bank account.",
+              status: "In Progress",
+              priority: "High",
+              assignee: "Rishanku",
+              budget: "₹10,000",
+              link: "",
+              thumb: "",
+              subtasks: [
+                { text: "Consult CA on HSN 7117 (3% GST) compliance", done: true },
+                { text: "Submit Udyam MSME certificate", done: false }
+              ]
+            },
+            {
+              id: "card-16",
+              title: "Draft B2B Payment, Return & Damage Policy",
+              notes: "50% advance on custom orders, 100% before dispatch for ready stock. Mandatory unboxing video within 48 hrs for transit damage claims.",
+              status: "Done",
+              priority: "Medium",
+              assignee: "Both",
+              budget: "",
+              link: "",
+              thumb: "",
+              subtasks: []
+            }
+          ]
+        }
+      ],
+      notes: [
+        {
+          id: "note-1",
+          author: "Aaniya",
+          timestamp: "Dec 20 · 7:40 PM",
+          text: "Let's make sure every wholesale order above ₹15,000 gets complimentary studio-shot product photos—boutiques love plug-and-play content!"
+        },
+        {
+          id: "note-2",
+          author: "Rishanku",
+          timestamp: "Dec 21 · 8:15 AM",
+          text: "Spoke to two Jaipur brass workshops—they can do 2.5-micron 18k gold plating with anti-tarnish e-coating at 25 pcs MOQ."
+        }
+      ]
+    }/*__BOARD_DATA_END__*/;
+
+    /* =========================================================================
+       3. STATE & STORAGE MANAGEMENT
+       ========================================================================= */
+    const STORAGE_KEY = 'atelier_aurum_board_v1';
+    const GH_CONFIG_KEY = 'atelier_aurum_gh_config_v1';
+    const THEME_KEY = 'atelier_aurum_theme';
+    const EDITOR_KEY = 'atelier_aurum_editor';
+
+    let boardData = null;
+    let activeEditor = localStorage.getItem(EDITOR_KEY) || 'Rishanku';
+    let currentView = 'overview';
+    let activeTileFilter = 'All';
+    let hasUnsavedRemoteChanges = false;
+    let pendingRemoteData = null;
+
+    // Active Drawer / Modal Context
+    let editingTaskContext = null; // { colId, cardId, subtasksDraft }
+    let editingTileId = null;      // string or null (new)
+    let confirmCallback = null;
+    let draggedCard = null;        // { colId, cardId }
+
+    function loadInitialState() {
+      // Theme
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+
+      // Load localStorage or Default
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        boardData = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_BOARD_DATA));
+      } catch (err) {
+        console.error('Failed to parse local board data:', err);
+        boardData = JSON.parse(JSON.stringify(DEFAULT_BOARD_DATA));
+      }
+
+      // Restore GitHub Sync inputs if saved
+      try {
+        const ghCfg = JSON.parse(localStorage.getItem(GH_CONFIG_KEY) || '{}');
+        if (ghCfg.user) document.getElementById('ghUser').value = ghCfg.user;
+        if (ghCfg.repo) document.getElementById('ghRepo').value = ghCfg.repo;
+        if (ghCfg.branch) document.getElementById('ghBranch').value = ghCfg.branch;
+        if (ghCfg.path) document.getElementById('ghPath').value = ghCfg.path;
+        if (ghCfg.token) document.getElementById('ghToken').value = ghCfg.token;
+      } catch (_) {}
+
+      updateEditorUI();
+      renderAll();
+
+      // Attempt live fetch of ./board-data.json when hosted on GitHub Pages
+      fetchRemoteBoardData();
+    }
+
+    async function fetchRemoteBoardData() {
+      try {
+        const res = await fetch('./board-data.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (!remote || !remote.columns || !remote.tiles) return;
+
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        if (!localRaw) {
+          boardData = remote;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(boardData));
+          renderAll();
+          showToast('Loaded latest board from GitHub Pages');
+          return;
+        }
+
+        const remoteTime = new Date(remote.updatedAt || 0).getTime();
+        const localTime = new Date(boardData.updatedAt || 0).getTime();
+        if (remoteTime > localTime) {
+          pendingRemoteData = remote;
+          document.getElementById('syncConflictBanner').classList.remove('hidden');
+        }
+      } catch (_) {
+        // Silent fail when opened locally via file:// or no board-data.json yet
+      }
+    }
+
+    function applyRemoteData() {
+      if (!pendingRemoteData) return;
+      boardData = pendingRemoteData;
+      pendingRemoteData = null;
+      hasUnsavedRemoteChanges = false;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(boardData));
+      document.getElementById('syncConflictBanner').classList.add('hidden');
+      document.getElementById('unsavedDot').classList.add('hidden');
+      renderAll();
+      showToast('Synced with latest GitHub Pages version');
+    }
+
+    function dismissConflictBanner() {
+      document.getElementById('syncConflictBanner').classList.add('hidden');
+    }
+
+    function persistState(markUnsaved = true) {
+      boardData.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(boardData));
+      } catch (err) {
+        showToast('Storage nearly full—consider smaller images', 'error');
+      }
+      if (markUnsaved) {
+        hasUnsavedRemoteChanges = true;
+        document.getElementById('unsavedDot').classList.remove('hidden');
+      }
+      const now = new Date();
+      document.getElementById('lastSavedLabel').textContent =
+        `Saved ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      updateKPIReadiness();
+    }
+
+    /* =========================================================================
+       4. HEADER, THEME, EDITOR & VIEW MODE CONTROLS
+       ========================================================================= */
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      showToast(isDark ? 'Obsidian & Gold theme active' : 'Alabaster light theme active');
+    }
+
+    function toggleActiveEditor() {
+      activeEditor = activeEditor === 'Rishanku' ? 'Aaniya' : 'Rishanku';
+      localStorage.setItem(EDITOR_KEY, activeEditor);
+      updateEditorUI();
+      showToast(`Now editing as ${activeEditor}`);
+    }
+
+    function updateEditorUI() {
+      document.getElementById('activeEditorName').textContent = activeEditor;
+      document.querySelectorAll('.mobile-editor-name').forEach(el => el.textContent = activeEditor);
+      document.getElementById('noteAuthorLabel').textContent = activeEditor;
+    }
+
+    function setViewMode(mode) {
+      currentView = mode;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.view === mode;
+        btn.classList.toggle('active', active);
+        btn.classList.toggle('text-charcoal', active);
+        btn.classList.toggle('dark:text-obsidian-ink', active);
+        btn.classList.toggle('text-taupe', !active);
+        btn.classList.toggle('dark:text-obsidian-muted', !active);
+      });
+
+      const hero = document.getElementById('heroSection');
+      const tiles = document.getElementById('tilesSection');
+      const board = document.getElementById('boardSection');
+
+      document.body.classList.toggle('present-mode', mode === 'present');
+
+      if (mode === 'overview' || mode === 'present') {
+        hero.classList.remove('hidden');
+        tiles.classList.remove('hidden');
+        board.classList.remove('hidden');
+      } else if (mode === 'tiles') {
+        hero.classList.add('hidden');
+        tiles.classList.remove('hidden');
+        board.classList.add('hidden');
+      } else if (mode === 'board') {
+        hero.classList.add('hidden');
+        tiles.classList.add('hidden');
+        board.classList.remove('hidden');
+      }
+    }
+
+    function toggleQuickSearch() {
+      if (currentView === 'tiles') setViewMode('overview');
+      const input = document.getElementById('boardSearchInput');
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => input.focus(), 300);
+    }
+
+    /* =========================================================================
+       5. RENDER HERO, KPIs & INLINE EDITABLE META
+       ========================================================================= */
+    function renderMetaAndKPIs() {
+      const m = boardData.meta;
+      document.getElementById('brandTitle').innerText = m.brandTitle;
+      document.getElementById('foundersSubtitle').innerText = m.foundersSubtitle;
+      document.getElementById('visionManifesto').innerText = m.manifesto;
+      document.getElementById('kpiLaunchDate').value = m.launchDate || '2027-03-15';
+      document.getElementById('kpiRevenue').innerText = m.revenueTarget || '₹5,00,000';
+      document.getElementById('kpiPartners').innerText = m.partnerTarget || '40 Boutiques';
+
+      updateLaunchCountdown();
+      updateKPIReadiness();
+    }
+
+    function updateLaunchCountdown() {
+      const dateStr = boardData.meta.launchDate;
+      const badge = document.getElementById('launchCountdownBadge');
+      if (!dateStr) {
+        badge.textContent = 'Set Date';
+        return;
+      }
+      const target = new Date(dateStr + 'T00:00:00');
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+      if (diffDays > 0) {
+        badge.textContent = `${diffDays} days left`;
+      } else if (diffDays === 0) {
+        badge.textContent = 'Launch Day!';
+      } else {
+        badge.textContent = `Launched ${Math.abs(diffDays)}d ago`;
+      }
+    }
+
+    function updateKPI(key, value) {
+      boardData.meta[key] = value;
+      if (key === 'launchDate') updateLaunchCountdown();
+      persistState();
+    }
+
+    function updateKPIReadiness() {
+      let total = 0;
+      let done = 0;
+      boardData.columns.forEach(col => {
+        col.cards.forEach(card => {
+          total++;
+          if (card.status === 'Done') done++;
+        });
+      });
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById('kpiReadinessPercent').textContent = `${pct}%`;
+      document.getElementById('kpiTasksFraction').textContent = `${done} / ${total} Done`;
+      document.getElementById('kpiReadinessBar').style.width = `${pct}%`;
+    }
+
+    // Bind inline editable header fields
+    ['brandTitle', 'foundersSubtitle', 'visionManifesto'].forEach(id => {
+      document.getElementById(id).addEventListener('blur', (e) => {
+        const map = {
+          brandTitle: 'brandTitle',
+          foundersSubtitle: 'foundersSubtitle',
+          visionManifesto: 'manifesto'
+        };
+        boardData.meta[map[id]] = e.target.innerText.trim();
+        persistState();
+      });
+    });
+
+    /* =========================================================================
+       6. IMAGE TILES (VISUAL MOODBOARD)
+       ========================================================================= */
+    const TILE_CATEGORIES = ['All', 'Collections', 'Packaging', 'Brand Vibe', 'Sourcing', 'Display'];
+
+    function renderTileFilters() {
+      const container = document.getElementById('tileFilterChips');
+      container.innerHTML = TILE_CATEGORIES.map(cat => {
+        const active = cat === activeTileFilter;
+        return `
+          <button onclick="setTileFilter('${cat}')"
+                  class="px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                    active
+                      ? 'bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian shadow-xs'
+                      : 'border border-stonehair dark:border-obsidian-border text-taupe dark:text-obsidian-muted hover:border-gold'
+                  }">
+            ${cat}
+          </button>`;
+      }).join('');
+    }
+
+    function setTileFilter(cat) {
+      activeTileFilter = cat;
+      renderTileFilters();
+      renderImageTiles();
+    }
+
+    function renderImageTiles() {
+      const grid = document.getElementById('imageTilesGrid');
+      const filtered = activeTileFilter === 'All'
+        ? boardData.tiles
+        : boardData.tiles.filter(t => t.category === activeTileFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-14 text-center editorial-card rounded-2xl">
+            <p class="font-serif text-xl text-taupe mb-2">No vision tiles in "${activeTileFilter}" yet</p>
+            <button onclick="openTileEditor(null)" class="edit-only text-xs text-gold underline underline-offset-4">+ Add your first tile</button>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(tile => {
+        const spanClass = tile.size === 'wide'
+          ? 'sm:col-span-2'
+          : tile.size === 'tall'
+            ? 'row-span-2'
+            : '';
+        const fallback = createLuxuryFallbackSvg(tile.title, tile.category);
+
+        return `
+          <article onclick="openTileEditor('${tile.id}')"
+                   class="vision-tile ${spanClass} group relative rounded-2xl overflow-hidden border border-stonehair dark:border-obsidian-border bg-stonehair/20 dark:bg-obsidian-card cursor-pointer shadow-xs">
+            <img src="${escapeAttr(tile.imageUrl || fallback)}"
+                 alt="${escapeAttr(tile.title)}"
+                 loading="lazy"
+                 onerror="this.onerror=null; this.src='${fallback}';"
+                 class="w-full h-full object-cover" />
+            <div class="tile-overlay absolute inset-0 bg-gradient-to-t from-charcoal/85 via-charcoal/30 to-transparent p-5 flex flex-col justify-between text-white">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-[10px] uppercase tracking-widest font-medium">
+                  ${escapeHtml(tile.category)}
+                </span>
+                <span class="text-[10px] text-white/80">by ${escapeHtml(tile.addedBy || 'Rishanku')}</span>
+              </div>
+              <div>
+                <h4 class="font-serif text-xl font-medium leading-snug mb-1">${escapeHtml(tile.title)}</h4>
+                <p class="text-xs text-white/80 line-clamp-2 leading-relaxed">${escapeHtml(tile.caption || '')}</p>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function openTileEditor(tileId) {
+      if (currentView === 'present' && !tileId) return;
+      editingTileId = tileId;
+      const isNew = !tileId;
+      const tile = isNew
+        ? { title: '', category: 'Collections', caption: '', size: 'normal', imageUrl: '' }
+        : boardData.tiles.find(t => t.id === tileId);
+
+      if (!tile) return;
+
+      document.getElementById('tileDrawerHeading').textContent = isNew ? 'Add Vision Tile' : 'Edit Vision Tile';
+      document.getElementById('tileTitleInput').value = tile.title;
+      document.getElementById('tileCategoryInput').value = tile.category || 'Collections';
+      document.getElementById('tileSizeInput').value = tile.size || 'normal';
+      document.getElementById('tileCaptionInput').value = tile.caption || '';
+      document.getElementById('tileUrlInput').value = tile.imageUrl || '';
+
+      const preview = document.getElementById('tilePreviewImg');
+      const fallback = createLuxuryFallbackSvg(tile.title || 'New Vision Tile', tile.category);
+      preview.src = tile.imageUrl || fallback;
+      preview.onerror = () => { preview.src = fallback; };
+
+      document.getElementById('deleteTileBtn').classList.toggle('hidden', isNew);
+      document.getElementById('tileReorderRow').classList.toggle('hidden', isNew);
+
+      document.getElementById('tileDrawerBackdrop').classList.add('open');
+    }
+
+    function closeTileEditor() {
+      document.getElementById('tileDrawerBackdrop').classList.remove('open');
+      editingTileId = null;
+    }
+
+    function updateTilePreviewFromUrl(url) {
+      const preview = document.getElementById('tilePreviewImg');
+      const fallback = createLuxuryFallbackSvg(document.getElementById('tileTitleInput').value || 'Preview', document.getElementById('tileCategoryInput').value);
+      preview.src = url.trim() || fallback;
+    }
+
+    function handleTileFileDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('border-gold', 'bg-gold/5');
+      const file = e.dataTransfer.files[0];
+      if (file) compressAndLoadTileImage(file);
+    }
+
+    function handleTileFileSelect(e) {
+      const file = e.target.files[0];
+      if (file) compressAndLoadTileImage(file);
+      e.target.value = '';
+    }
+
+    function compressAndLoadTileImage(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 900;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          document.getElementById('tileUrlInput').value = dataUrl;
+          document.getElementById('tilePreviewImg').src = dataUrl;
+          showToast('Image optimized & ready to save');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveTileFromEditor() {
+      const title = document.getElementById('tileTitleInput').value.trim();
+      if (!title) {
+        showToast('Please enter a title for this vision tile', 'error');
+        return;
+      }
+      const payload = {
+        title,
+        category: document.getElementById('tileCategoryInput').value,
+        size: document.getElementById('tileSizeInput').value,
+        caption: document.getElementById('tileCaptionInput').value.trim(),
+        imageUrl: document.getElementById('tileUrlInput').value.trim(),
+      };
+
+      if (editingTileId) {
+        const idx = boardData.tiles.findIndex(t => t.id === editingTileId);
+        if (idx !== -1) {
+          boardData.tiles[idx] = { ...boardData.tiles[idx], ...payload };
+        }
+      } else {
+        boardData.tiles.unshift({
+          id: 'tile-' + Date.now(),
+          addedBy: activeEditor,
+          ...payload
+        });
+      }
+
+      persistState();
+      renderImageTiles();
+      closeTileEditor();
+      showToast('Vision tile saved');
+    }
+
+    function moveCurrentTile(direction) {
+      if (!editingTileId) return;
+      const idx = boardData.tiles.findIndex(t => t.id === editingTileId);
+      const newIdx = idx + direction;
+      if (idx === -1 || newIdx < 0 || newIdx >= boardData.tiles.length) return;
+      const [item] = boardData.tiles.splice(idx, 1);
+      boardData.tiles.splice(newIdx, 0, item);
+      persistState();
+      renderImageTiles();
+      showToast('Tile reordered');
+    }
+
+    function deleteCurrentTile() {
+      if (!editingTileId) return;
+      openConfirmModal('Delete Vision Tile', 'Remove this image tile from your moodboard?', () => {
+        boardData.tiles = boardData.tiles.filter(t => t.id !== editingTileId);
+        persistState();
+        renderImageTiles();
+        closeTileEditor();
+        showToast('Vision tile removed');
+      });
+    }
+
+    /* =========================================================================
+       7. PLANNING COLUMNS & DRAG-AND-DROP CARDS
+       ========================================================================= */
+    function renderColumns() {
+      const container = document.getElementById('columnsContainer');
+      const query = (document.getElementById('boardSearchInput').value || '').toLowerCase().trim();
+      const assigneeFilter = document.getElementById('filterAssignee').value;
+      const statusFilter = document.getElementById('filterStatus').value;
+
+      container.innerHTML = boardData.columns.map(col => {
+        const visibleCards = col.cards.filter(card => {
+          const matchesQuery = !query ||
+            card.title.toLowerCase().includes(query) ||
+            (card.notes || '').toLowerCase().includes(query) ||
+            (card.budget || '').toLowerCase().includes(query);
+          const matchesAssignee = assigneeFilter === 'All' || card.assignee === assigneeFilter;
+          const matchesStatus = statusFilter === 'All' || card.status === statusFilter;
+          return matchesQuery && matchesAssignee && matchesStatus;
+        });
+
+        const doneCount = col.cards.filter(c => c.status === 'Done').length;
+
+        return `
+          <div class="w-[320px] sm:w-[345px] shrink-0 snap-start flex flex-col rounded-2xl bg-white/55 dark:bg-obsidian-card/45 border border-stonehair dark:border-obsidian-border p-4 transition-colors">
+            <!-- Column Header -->
+            <div class="flex items-start justify-between gap-2 mb-3 pb-3 border-b border-stonehair/70 dark:border-obsidian-border/70">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <h4 contenteditable="true" spellcheck="false"
+                      onblur="renameColumn('${col.id}', this.innerText.trim())"
+                      class="font-serif text-xl font-semibold leading-tight truncate cursor-text">
+                    ${escapeHtml(col.title)}
+                  </h4>
+                  <span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-gold/12 text-gold shrink-0">
+                    ${doneCount}/${col.cards.length}
+                  </span>
+                </div>
+                <p contenteditable="true" spellcheck="false"
+                   onblur="updateColumnSubtitle('${col.id}', this.innerText.trim())"
+                   class="text-[11px] text-taupe dark:text-obsidian-muted mt-0.5 truncate cursor-text">
+                  ${escapeHtml(col.subtitle || 'Click to add subtitle')}
+                </p>
+              </div>
+              <button onclick="deleteColumn('${col.id}')" title="Delete Column"
+                      class="edit-only p-1.5 rounded-full text-taupe hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                  <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Cards Dropzone -->
+            <div class="column-dropzone space-y-3 min-h-[120px] transition-all"
+                 data-col-id="${col.id}"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 ondrop="handleDrop(event, '${col.id}')">
+              ${visibleCards.length === 0
+                ? `<div class="py-8 text-center text-[11px] text-taupe/70 border border-dashed border-stonehair dark:border-obsidian-border rounded-xl">No matching items</div>`
+                : visibleCards.map(card => renderTaskCard(col.id, card)).join('')
+              }
+            </div>
+
+            <!-- Quick Add Input -->
+            <div class="edit-only mt-3 pt-3 border-t border-stonehair/60 dark:border-obsidian-border/60">
+              <div class="flex items-center gap-1.5">
+                <input type="text" placeholder="+ Add item..."
+                       onkeydown="if(event.key==='Enter'){quickAddCard('${col.id}', this);}"
+                       class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-obsidian border border-stonehair dark:border-obsidian-border text-xs focus:outline-none focus:border-gold transition-colors" />
+                <button onclick="quickAddCard('${col.id}', this.previousElementSibling)"
+                        class="px-3 py-2 rounded-xl bg-gold/15 text-gold hover:bg-gold hover:text-white text-xs font-medium transition-colors">
+                  Add
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderTaskCard(colId, card) {
+      const isDone = card.status === 'Done';
+      const statusStyles = {
+        'Idea': 'bg-stonehair/50 text-taupe dark:bg-obsidian-border dark:text-obsidian-muted',
+        'In Progress': 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+        'Approved': 'bg-gold/15 text-gold-dark dark:text-gold-light',
+        'Done': 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+      };
+      const priorityDot = {
+        'High': 'bg-rose-500',
+        'Medium': 'bg-gold',
+        'Low': 'bg-stone-400'
+      };
+
+      const subTotal = (card.subtasks || []).length;
+      const subDone = (card.subtasks || []).filter(s => s.done).length;
+
+      return `
+        <div draggable="true"
+             ondragstart="handleDragStart(event, '${colId}', '${card.id}')"
+             ondragend="handleDragEnd(event)"
+             onclick="openTaskDrawer('${colId}', '${card.id}')"
+             class="task-card editorial-card rounded-xl p-3.5 cursor-pointer group select-none ${isDone ? 'opacity-75' : ''}">
+          <div class="flex items-start gap-2.5">
+            <!-- Quick Done Checkbox -->
+            <button onclick="event.stopPropagation(); toggleCardDone('${colId}', '${card.id}')"
+                    title="Mark as Done / Active"
+                    class="mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                      isDone
+                        ? 'bg-gold border-gold text-white'
+                        : 'border-taupe/50 hover:border-gold'
+                    }">
+              ${isDone ? '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}
+            </button>
+
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <h5 class="text-xs sm:text-[13px] font-semibold leading-snug ${isDone ? 'line-through text-taupe' : 'text-charcoal dark:text-obsidian-ink'}">
+                  ${escapeHtml(card.title)}
+                </h5>
+                <span class="w-2 h-2 rounded-full mt-1 shrink-0 ${priorityDot[card.priority] || 'bg-gold'}" title="Priority: ${card.priority}"></span>
+              </div>
+
+              ${card.notes ? `<p class="text-[11px] text-taupe dark:text-obsidian-muted line-clamp-2 leading-relaxed">${escapeHtml(card.notes)}</p>` : ''}
+
+              ${card.thumb ? `
+                <div class="pt-1">
+                  <img src="${escapeAttr(card.thumb)}" alt="" class="w-full h-24 object-cover rounded-lg border border-stonehair dark:border-obsidian-border" onerror="this.style.display='none'" />
+                </div>` : ''}
+
+              <!-- Metadata Pills -->
+              <div class="flex flex-wrap items-center gap-1.5 pt-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium ${statusStyles[card.status] || statusStyles['Idea']}">
+                  ${escapeHtml(card.status)}
+                </span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] border border-stonehair dark:border-obsidian-border text-taupe dark:text-obsidian-muted">
+                  ${escapeHtml(card.assignee || 'Both')}
+                </span>
+                ${card.budget ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-gold/10 text-gold">${escapeHtml(card.budget)}</span>` : ''}
+                ${subTotal > 0 ? `<span class="text-[10px] text-taupe ml-auto">☑ ${subDone}/${subTotal}</span>` : ''}
+                ${card.link ? `<a href="${escapeAttr(card.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="text-[10px] text-gold hover:underline ml-1">Link ↗</a>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function quickAddCard(colId, inputEl) {
+      const title = inputEl.value.trim();
+      if (!title) return;
+      const col = boardData.columns.find(c => c.id === colId);
+      if (!col) return;
+
+      col.cards.push({
+        id: 'card-' + Date.now(),
+        title,
+        notes: '',
+        status: 'Idea',
+        priority: 'Medium',
+        assignee: activeEditor,
+        budget: '',
+        link: '',
+        thumb: '',
+        subtasks: []
+      });
+      inputEl.value = '';
+      persistState();
+      renderColumns();
+      showToast('Item added to ' + col.title);
+    }
+
+    function toggleCardDone(colId, cardId) {
+      const col = boardData.columns.find(c => c.id === colId);
+      const card = col && col.cards.find(c => c.id === cardId);
+      if (!card) return;
+      card.status = card.status === 'Done' ? 'In Progress' : 'Done';
+      persistState();
+      renderColumns();
+    }
+
+    function renameColumn(colId, newTitle) {
+      const col = boardData.columns.find(c => c.id === colId);
+      if (col && newTitle) {
+        col.title = newTitle;
+        persistState();
+      }
+    }
+
+    function updateColumnSubtitle(colId, newSub) {
+      const col = boardData.columns.find(c => c.id === colId);
+      if (col) {
+        col.subtitle = newSub;
+        persistState();
+      }
+    }
+
+    function deleteColumn(colId) {
+      const col = boardData.columns.find(c => c.id === colId);
+      if (!col) return;
+      openConfirmModal('Delete Column', `Delete "${col.title}" and all ${col.cards.length} items inside it?`, () => {
+        boardData.columns = boardData.columns.filter(c => c.id !== colId);
+        persistState();
+        renderColumns();
+        showToast('Column deleted');
+      });
+    }
+
+    /* =========================================================================
+       8. HTML5 DRAG & DROP HANDLERS
+       ========================================================================= */
+    function handleDragStart(e, colId, cardId) {
+      draggedCard = { colId, cardId };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', cardId);
+      setTimeout(() => e.target.classList.add('dragging'), 0);
+    }
+
+    function handleDragEnd(e) {
+      e.target.classList.remove('dragging');
+      document.querySelectorAll('.column-dropzone').forEach(z => z.classList.remove('drag-over'));
+      draggedCard = null;
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      e.currentTarget.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleDrop(e, targetColId) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (!draggedCard) return;
+
+      const sourceCol = boardData.columns.find(c => c.id === draggedCard.colId);
+      const targetCol = boardData.columns.find(c => c.id === targetColId);
+      if (!sourceCol || !targetCol) return;
+
+      const cardIdx = sourceCol.cards.findIndex(c => c.id === draggedCard.cardId);
+      if (cardIdx === -1) return;
+
+      const [moved] = sourceCol.cards.splice(cardIdx, 1);
+      targetCol.cards.push(moved);
+      persistState();
+      renderColumns();
+    }
+
+    /* =========================================================================
+       9. TASK DETAIL DRAWER
+       ========================================================================= */
+    function openTaskDrawer(colId, cardId) {
+      const col = boardData.columns.find(c => c.id === colId);
+      const card = col && col.cards.find(c => c.id === cardId);
+      if (!card) return;
+
+      editingTaskContext = {
+        colId,
+        cardId,
+        subtasksDraft: JSON.parse(JSON.stringify(card.subtasks || []))
+      };
+
+      document.getElementById('editTaskTitle').value = card.title;
+      document.getElementById('editTaskStatus').value = card.status || 'Idea';
+      document.getElementById('editTaskPriority').value = card.priority || 'Medium';
+      document.getElementById('editTaskAssignee').value = card.assignee || 'Both';
+      document.getElementById('editTaskBudget').value = card.budget || '';
+      document.getElementById('editTaskLink').value = card.link || '';
+      document.getElementById('editTaskThumb').value = card.thumb || '';
+      document.getElementById('editTaskNotes').value = card.notes || '';
+
+      renderDrawerSubtasks();
+      document.getElementById('taskDrawerBackdrop').classList.add('open');
+    }
+
+    function closeTaskDrawer() {
+      document.getElementById('taskDrawerBackdrop').classList.remove('open');
+      editingTaskContext = null;
+    }
+
+    function renderDrawerSubtasks() {
+      const list = document.getElementById('editSubtasksList');
+      const subs = editingTaskContext ? editingTaskContext.subtasksDraft : [];
+      if (subs.length === 0) {
+        list.innerHTML = `<p class="text-[11px] text-taupe italic">No sub-tasks yet.</p>`;
+        return;
+      }
+      list.innerHTML = subs.map((s, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-obsidian-card border border-stonehair dark:border-obsidian-border">
+          <label class="flex items-center gap-2.5 text-xs cursor-pointer flex-1">
+            <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleDrawerSubtask(${idx})" class="accent-gold rounded" />
+            <span class="${s.done ? 'line-through text-taupe' : ''}">${escapeHtml(s.text)}</span>
+          </label>
+          <button onclick="removeDrawerSubtask(${idx})" class="text-taupe hover:text-red-500 text-xs px-1">×</button>
+        </div>`).join('');
+    }
+
+    function addSubtaskToDrawer() {
+      const input = document.getElementById('newSubtaskInput');
+      const text = input.value.trim();
+      if (!text || !editingTaskContext) return;
+      editingTaskContext.subtasksDraft.push({ text, done: false });
+      input.value = '';
+      renderDrawerSubtasks();
+    }
+
+    function toggleDrawerSubtask(idx) {
+      if (!editingTaskContext) return;
+      editingTaskContext.subtasksDraft[idx].done = !editingTaskContext.subtasksDraft[idx].done;
+      renderDrawerSubtasks();
+    }
+
+    function removeDrawerSubtask(idx) {
+      if (!editingTaskContext) return;
+      editingTaskContext.subtasksDraft.splice(idx, 1);
+      renderDrawerSubtasks();
+    }
+
+    function saveTaskFromDrawer() {
+      if (!editingTaskContext) return;
+      const col = boardData.columns.find(c => c.id === editingTaskContext.colId);
+      const card = col && col.cards.find(c => c.id === editingTaskContext.cardId);
+      if (!card) return;
+
+      const title = document.getElementById('editTaskTitle').value.trim();
+      if (!title) {
+        showToast('Card title cannot be empty', 'error');
+        return;
+      }
+
+      card.title = title;
+      card.status = document.getElementById('editTaskStatus').value;
+      card.priority = document.getElementById('editTaskPriority').value;
+      card.assignee = document.getElementById('editTaskAssignee').value;
+      card.budget = document.getElementById('editTaskBudget').value.trim();
+      card.link = document.getElementById('editTaskLink').value.trim();
+      card.thumb = document.getElementById('editTaskThumb').value.trim();
+      card.notes = document.getElementById('editTaskNotes').value.trim();
+      card.subtasks = editingTaskContext.subtasksDraft;
+
+      persistState();
+      renderColumns();
+      closeTaskDrawer();
+      showToast('Card updated');
+    }
+
+    function deleteCurrentTask() {
+      if (!editingTaskContext) return;
+      openConfirmModal('Delete Card', 'Permanently remove this planning item?', () => {
+        const col = boardData.columns.find(c => c.id === editingTaskContext.colId);
+        if (col) {
+          col.cards = col.cards.filter(c => c.id !== editingTaskContext.cardId);
+        }
+        persistState();
+        renderColumns();
+        closeTaskDrawer();
+        showToast('Card deleted');
+      });
+    }
+
+    /* =========================================================================
+       10. ADD COLUMN MODAL
+       ========================================================================= */
+    function openAddColumnModal() {
+      document.getElementById('newColTitle').value = '';
+      document.getElementById('newColSubtitle').value = '';
+      document.getElementById('addColModalBackdrop').classList.add('open');
+      setTimeout(() => document.getElementById('newColTitle').focus(), 150);
+    }
+
+    function closeAddColumnModal() {
+      document.getElementById('addColModalBackdrop').classList.remove('open');
+    }
+
+    function confirmAddColumn() {
+      const title = document.getElementById('newColTitle').value.trim();
+      if (!title) {
+        showToast('Please enter a column title', 'error');
+        return;
+      }
+      boardData.columns.push({
+        id: 'col-' + Date.now(),
+        title,
+        subtitle: document.getElementById('newColSubtitle').value.trim() || 'Custom planning column',
+        cards: []
+      });
+      persistState();
+      renderColumns();
+      closeAddColumnModal();
+      showToast('Column created');
+    }
+
+    /* =========================================================================
+       11. CO-FOUNDER NOTES SCRATCHPAD
+       ========================================================================= */
+    function openNotesDrawer() {
+      renderNotes();
+      document.getElementById('notesDrawerBackdrop').classList.add('open');
+    }
+
+    function closeNotesDrawer() {
+      document.getElementById('notesDrawerBackdrop').classList.remove('open');
+    }
+
+    function renderNotes() {
+      const list = document.getElementById('notesListContainer');
+      const notes = boardData.notes || [];
+      const badge = document.getElementById('notesCountBadge');
+      if (notes.length > 0) {
+        badge.textContent = notes.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      if (notes.length === 0) {
+        list.innerHTML = `<p class="text-xs text-taupe text-center py-10">No shared notes yet. Leave a note for your co-founder below.</p>`;
+        return;
+      }
+
+      list.innerHTML = notes.map(n => `
+        <div class="editorial-card rounded-2xl p-4 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-semibold text-gold">${escapeHtml(n.author)}</span>
+            <div class="flex items-center gap-2 text-taupe">
+              <span>${escapeHtml(n.timestamp)}</span>
+              <button onclick="deleteFounderNote('${n.id}')" class="hover:text-red-500">×</button>
+            </div>
+          </div>
+          <p class="text-xs leading-relaxed text-charcoal dark:text-obsidian-ink whitespace-pre-wrap">${escapeHtml(n.text)}</p>
+        </div>`).join('');
+    }
+
+    function addFounderNote() {
+      const input = document.getElementById('newNoteInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const now = new Date();
+      const stamp = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) +
+        ' · ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      boardData.notes = boardData.notes || [];
+      boardData.notes.unshift({
+        id: 'note-' + Date.now(),
+        author: activeEditor,
+        timestamp: stamp,
+        text
+      });
+      input.value = '';
+      persistState();
+      renderNotes();
+      showToast('Note added to scratchpad');
+    }
+
+    function deleteFounderNote(noteId) {
+      boardData.notes = (boardData.notes || []).filter(n => n.id !== noteId);
+      persistState();
+      renderNotes();
+    }
+
+    /* =========================================================================
+       12. GITHUB PAGES SYNC, JSON BACKUP & STANDALONE HTML EXPORT
+       ========================================================================= */
+    function openSyncModal() {
+      document.getElementById('syncModalBackdrop').classList.add('open');
+    }
+
+    function closeSyncModal() {
+      document.getElementById('syncModalBackdrop').classList.remove('open');
+    }
+
+    function switchSyncTab(tab) {
+      ['github', 'json', 'html'].forEach(t => {
+        document.getElementById('syncTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.sync-tab').forEach(btn => {
+        const active = btn.dataset.synctab === tab;
+        btn.classList.toggle('border-gold', active);
+        btn.classList.toggle('text-charcoal', active);
+        btn.classList.toggle('dark:text-obsidian-ink', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-taupe', !active);
+      });
+    }
+
+    function getAndSaveGhConfig() {
+      const cfg = {
+        user: document.getElementById('ghUser').value.trim(),
+        repo: document.getElementById('ghRepo').value.trim(),
+        branch: document.getElementById('ghBranch').value.trim() || 'main',
+        path: document.getElementById('ghPath').value.trim() || 'board-data.json',
+        token: document.getElementById('ghToken').value.trim()
+      };
+      localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
+      return cfg;
+    }
+
+    function setGhStatus(msg, isError = false) {
+      const el = document.getElementById('ghStatusMsg');
+      el.textContent = msg;
+      el.className = `text-xs px-3.5 py-2.5 rounded-xl ${
+        isError
+          ? 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20'
+          : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20'
+      }`;
+      el.classList.remove('hidden');
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      bytes.forEach(b => binary += String.fromCharCode(b));
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(b64) {
+      const binary = atob(b64.replace(/\n/g, ''));
+      const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function pushToGitHub() {
+      const cfg = getAndSaveGhConfig();
+      if (!cfg.user || !cfg.repo || !cfg.token) {
+        setGhStatus('Please enter GitHub Username, Repository Name, and Personal Access Token.', true);
+        return;
+      }
+
+      setGhStatus('Connecting to GitHub API...');
+      const apiUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${cfg.path}`;
+      const headers = {
+        'Authorization': `Bearer ${cfg.token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      try {
+        // 1. Check existing file SHA
+        let sha = undefined;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        }
+
+        // 2. PUT updated board-data.json
+        boardData.updatedAt = new Date().toISOString();
+        const contentB64 = utf8ToBase64(JSON.stringify(boardData, null, 2));
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: `Vision board update by ${activeEditor} (${new Date().toLocaleDateString()})`,
+            content: contentB64,
+            branch: cfg.branch,
+            ...(sha ? { sha } : {})
+          })
+        });
+
+        if (!putRes.ok) {
+          const errData = await putRes.json().catch(() => ({}));
+          throw new Error(errData.message || `HTTP ${putRes.status}`);
+        }
+
+        hasUnsavedRemoteChanges = false;
+        document.getElementById('unsavedDot').classList.add('hidden');
+        persistState(false);
+        setGhStatus(`Success! Pushed ${cfg.path} to ${cfg.user}/${cfg.repo} (${cfg.branch}).`);
+        showToast('Synced to GitHub!');
+      } catch (err) {
+        setGhStatus(`Push failed: ${err.message}`, true);
+      }
+    }
+
+    async function pullFromGitHub() {
+      const cfg = getAndSaveGhConfig();
+      if (!cfg.user || !cfg.repo) {
+        setGhStatus('Please enter GitHub Username and Repository Name.', true);
+        return;
+      }
+
+      setGhStatus('Pulling latest board-data.json from GitHub...');
+      const apiUrl = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`;
+      const headers = { 'Accept': 'application/vnd.github+json' };
+      if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
+
+      try {
+        const res = await fetch(apiUrl, { headers, cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status} — Ensure ${cfg.path} exists in the repo.`);
+        const data = await res.json();
+        const parsed = JSON.parse(base64ToUtf8(data.content));
+        if (!parsed.columns || !parsed.tiles) throw new Error('Invalid board-data.json format.');
+
+        boardData = parsed;
+        hasUnsavedRemoteChanges = false;
+        document.getElementById('unsavedDot').classList.add('hidden');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(boardData));
+        renderAll();
+        setGhStatus('Pulled latest updates from GitHub successfully!');
+        showToast('Board updated from GitHub');
+      } catch (err) {
+        setGhStatus(`Pull failed: ${err.message}`, true);
+      }
+    }
+
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify(boardData, null, 2)], { type: 'application/json' });
+      triggerDownload(blob, 'board-data.json');
+      showToast('Downloaded board-data.json');
+    }
+
+    function importJsonBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.columns || !parsed.tiles) throw new Error('Invalid schema');
+          boardData = parsed;
+          persistState();
+          renderAll();
+          closeSyncModal();
+          showToast('Board imported successfully');
+        } catch (err) {
+          showToast('Invalid board-data.json file', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function exportStandaloneHtml() {
+      const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const markerRegex = /\/\*__BOARD_DATA_START__\*\/[\s\S]*?\/\*__BOARD_DATA_END__\*\//;
+      const serialized = `/*__BOARD_DATA_START__*/${JSON.stringify(boardData, null, 2)}/*__BOARD_DATA_END__*/`;
+      const updatedHtml = docHtml.replace(markerRegex, serialized);
+      const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+      triggerDownload(blob, 'index.html');
+      showToast('Exported standalone index.html');
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    /* =========================================================================
+       13. UTILITIES: CUSTOM CONFIRM, TOASTS & ESCAPING
+       ========================================================================= */
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModalBackdrop').classList.add('open');
+    }
+
+    function resolveConfirm(confirmed) {
+      document.getElementById('confirmModalBackdrop').classList.remove('open');
+      if (confirmed && typeof confirmCallback === 'function') {
+        confirmCallback();
+      }
+      confirmCallback = null;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-full shadow-lg text-xs font-medium border backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${
+        type === 'error'
+          ? 'bg-red-600 text-white border-red-500'
+          : 'bg-charcoal/95 dark:bg-obsidian-card/95 text-alabaster dark:text-obsidian-ink border-gold/40'
+      }`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 350);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function renderAll() {
+      renderMetaAndKPIs();
+      renderTileFilters();
+      renderImageTiles();
+      renderColumns();
+      renderNotes();
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', loadInitialState);
+  </script>
+</body>
+</html>
