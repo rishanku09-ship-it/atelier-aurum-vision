@@ -1,0 +1,374 @@
+{
+  "updatedAt": "2026-12-22T02:08:25.968Z",
+  "meta": {
+    "brandTitle": "Atelier Aurum — Wholesale Vision",
+    "foundersSubtitle": "Rishanku & Aaniya · Jewellery Wholesale Atelier",
+    "manifesto": "Crafting India’s most coveted quiet-luxury demi-fine & festive wholesale jewellery house—engineered for modern boutiques.",
+    "launchDate": "2027-03-15",
+    "revenueTarget": "₹5,00,000",
+    "partnerTarget": "40 Boutiques"
+  },
+  "tiles": [
+    {
+      "id": "tile-1",
+      "title": "18k Anti-Tarnish Sculptural Gold",
+      "category": "Collections",
+      "caption": "Waterproof PVD-plated daily wear hoops, snake chains & minimalist cuffs.",
+      "size": "wide",
+      "addedBy": "Aaniya",
+      "imageUrl": "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=1000&q=80"
+    },
+    {
+      "id": "tile-2",
+      "title": "Heirloom Kundan & Pearl Drops",
+      "category": "Collections",
+      "caption": "High-margin festive bridal & cocktail earrings sourced from Jaipur karigars.",
+      "size": "tall",
+      "addedBy": "Rishanku",
+      "imageUrl": "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "tile-3",
+      "title": "Alabaster & Champagne Velvet Pouches",
+      "category": "Packaging",
+      "caption": "Signature debossed suede pouches + anti-tarnish zip locks for B2B unboxing.",
+      "size": "normal",
+      "addedBy": "Aaniya",
+      "imageUrl": "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "tile-4",
+      "title": "Editorial Kinfolk Lookbook Mood",
+      "category": "Brand Vibe",
+      "caption": "Warm travertine stone, soft natural shadows & understated typography.",
+      "size": "normal",
+      "addedBy": "Aaniya",
+      "imageUrl": "https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "tile-5",
+      "title": "Jaipur & Rajkot Karigar Craft",
+      "category": "Sourcing",
+      "caption": "Direct workshop partnerships for custom brass casting & micron gold plating.",
+      "size": "normal",
+      "addedBy": "Rishanku",
+      "imageUrl": "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "tile-6",
+      "title": "Boutique Countertop Display Trays",
+      "category": "Display",
+      "caption": "Linen-wrapped display busts & risers offered as a complimentary starter kit.",
+      "size": "normal",
+      "addedBy": "Rishanku",
+      "imageUrl": "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?auto=format&fit=crop&w=900&q=80"
+    },
+    {
+      "id": "tile-7",
+      "title": "Statement Solitaire & Tennis Sets",
+      "category": "Collections",
+      "caption": "AAA cubic zirconia & moissanite-look partywear lines for urban boutiques.",
+      "size": "wide",
+      "addedBy": "Aaniya",
+      "imageUrl": "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=1000&q=80"
+    },
+    {
+      "id": "tile-8",
+      "title": "Wholesale Sample Kit Presentation",
+      "category": "Packaging",
+      "caption": "Curated 12-piece discovery box with laminated wholesale rate card & QR catalog.",
+      "size": "normal",
+      "addedBy": "Rishanku",
+      "imageUrl": "https://images.unsplash.com/photo-1573408301185-9146fe634ad0?auto=format&fit=crop&w=900&q=80"
+    }
+  ],
+  "columns": [
+    {
+      "id": "col-brand",
+      "title": "Brand Identity & Aesthetic",
+      "subtitle": "Positioning, naming, lookbook & visual language",
+      "cards": [
+        {
+          "id": "card-1",
+          "title": "Finalize Brand Name & Trademark Search",
+          "notes": "Shortlist 3 quiet-luxury names (Atelier Aurum, Maison Sona, Verve & Gold). Check Class 14 trademark availability.",
+          "status": "In Progress",
+          "priority": "High",
+          "assignee": "Both",
+          "budget": "₹9,500",
+          "link": "",
+          "thumb": "",
+          "subtasks": [
+            {
+              "text": "Verify domain & Instagram handle availability",
+              "done": true
+            },
+            {
+              "text": "Run IP India Class 14 public search",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "card-2",
+          "title": "Define USP: 18k Anti-Tarnish + Festive Fusion",
+          "notes": "Position as a reliable, boutique-ready B2B supplier with low MOQs (10 pcs/style) and studio-grade product photos included.",
+          "status": "Approved",
+          "priority": "High",
+          "assignee": "Aaniya",
+          "budget": "",
+          "link": "",
+          "thumb": "",
+          "subtasks": []
+        },
+        {
+          "id": "card-3",
+          "title": "Minimalist Logo, Monogram & Lookbook PDF",
+          "notes": "Create monochrome + champagne-gold brand kit and a 20-page digital wholesale lookbook with clickable WhatsApp order links.",
+          "status": "Idea",
+          "priority": "Medium",
+          "assignee": "Aaniya",
+          "budget": "₹15,000",
+          "link": "",
+          "thumb": "",
+          "subtasks": []
+        }
+      ]
+    },
+    {
+      "id": "col-sourcing",
+      "title": "Sourcing & Karigars",
+      "subtitle": "Jaipur, Rajkot, Surat, Mumbai & Delhi hubs",
+      "cards": [
+        {
+          "id": "card-4",
+          "title": "Shortlist 10 Verified Suppliers (Jaipur & Rajkot)",
+          "notes": "Jaipur for Kundan/Meenakari & brass semi-precious; Rajkot for imitation gold & temple jewellery; Surat for AD/CZ stones.",
+          "status": "In Progress",
+          "priority": "High",
+          "assignee": "Rishanku",
+          "budget": "₹20,000",
+          "link": "",
+          "thumb": "",
+          "subtasks": [
+            {
+              "text": "Collect WhatsApp catalogs from 5 Jaipur workshops",
+              "done": true
+            },
+            {
+              "text": "Plan 3-day sourcing trip to Zaveri Bazaar & Sadar Bazar",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "card-5",
+          "title": "Plating & 14-Day Anti-Tarnish Sample Test",
+          "notes": "Test 316L stainless steel PVD plating vs brass micron plating with perfume, sweat, and water exposure before bulk ordering.",
+          "status": "Idea",
+          "priority": "High",
+          "assignee": "Both",
+          "budget": "₹12,000",
+          "link": "",
+          "thumb": "",
+          "subtasks": []
+        },
+        {
+          "id": "card-6",
+          "title": "Negotiate MOQ & Custom Branding Terms",
+          "notes": "Target 20–30 pcs MOQ per SKU for launch, 15-day restock lead time, and defect replacement guarantee.",
+          "status": "Idea",
+          "priority": "Medium",
+          "assignee": "Rishanku",
+          "budget": "",
+          "link": "",
+          "thumb": "",
+          "subtasks": []
+        }
+      ]
+    },
+    {
+      "id": "col-catalog",
+      "title": "Product Catalog & Pricing",
+      "subtitle": "Hero SKUs, margin slabs & SKU coding",
+      "cards": [
+        {
+          "id": "card-7",
+          "title": "Curate Launch Lineup (40 Hero SKUs)",
+          "notes": "15 Minimal Daily Wear (anti-tarnish), 12 Statement Earrings, 8 Kundan/Festive Chokers, 5 Bridal/Cocktail Sets.",
+          "status": "In Progress",
+          "priority": "High",
+          "assignee": "Aaniya",
+          "budget": "₹1,50,000",
+          "link": "",
+          "thumb": "",
+          "subtasks": [
+            {
+              "text": "Finalize 15 evergreen hoops & chains",
+              "done": true
+            },
+            {
+              "text": "Select festive bridal hero pieces",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "card-8",
+          "title": "Build Wholesale Margin & Tiered Slab Sheet",
+          "notes": "Calculate landed cost + packaging + GST. Set slabs: 10–49 pcs (45% margin), 50–99 pcs (38% margin), 100+ pcs (32% margin).",
+          "status": "Approved",
+          "priority": "High",
+          "assignee": "Rishanku",
+          "budget": "",
+          "link": "",
+          "thumb": "",
+          "subtasks": []
+        },
+        {
+          "id": "card-9",
+          "title": "Standardize SKU Coding System",
+          "notes": "Format: AA-[CAT]-[MAT]-[001] (e.g., AA-ER-PVD-014 for Anti-Tarnish Earring #14) for clean inventory & invoicing.",
+          "status": "Done",
+          "priority": "Low",
+          "assignee": "Rishanku",
+          "budget": "",
+          "link": "",
+          "thumb": "",
+          "subtasks": []
+        }
+      ]
+    },
+    {
+      "id": "col-sales",
+      "title": "B2B Buyers & Sales Channels",
+      "subtitle": "Boutiques, WhatsApp B2B, Instagram & portals",
+      "cards": [
+        {
+          "id": "card-10",
+          "title": "Build 150-Boutique Outreach Database",
+          "notes": "Target Instagram jewellery stores, multi-designer boutiques in Delhi NCR, Mumbai, Bangalore, Pune, and Chandigarh.",
+          "status": "In Progress",
+          "priority": "High",
+          "assignee": "Aaniya",
+          "budget": "",
+          "link": "",
+          "thumb": "",
+          "subtasks": [
+            {
+              "text": "Scrape 50 Delhi & Mumbai Instagram boutiques",
+              "done": true
+            },
+            {
+              "text": "Draft warm B2B DM & WhatsApp intro script",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "card-11",
+          "title": "Launch ₹4,999 Wholesale Sample Discovery Kit",
+          "notes": "Low-friction 12-piece trial box for new boutique buyers; adjustable against their first ₹25,000 bulk order.",
+          "status": "Approved",
+          "priority": "High",
+          "assignee": "Both",
+          "budget": "",
+          "link": "",
+          "thumb": "",
+          "subtasks": []
+        },
+        {
+          "id": "card-12",
+          "title": "WhatsApp Business Catalog & IndiaMART Listing",
+          "notes": "Set up automated B2B catalog broadcasts every Friday for new arrivals + verified seller profile on IndiaMART/Udaan.",
+          "status": "Idea",
+          "priority": "Medium",
+          "assignee": "Rishanku",
+          "budget": "₹18,000",
+          "link": "",
+          "thumb": "",
+          "subtasks": []
+        }
+      ]
+    },
+    {
+      "id": "col-packaging",
+      "title": "Packaging & Logistics",
+      "subtitle": "Unboxing, protection, barcodes & couriers",
+      "cards": [
+        {
+          "id": "card-13",
+          "title": "Source Branded Velvet Pouches & Anti-Tarnish Zips",
+          "notes": "Order 500 alabaster/taupe suede pouches with gold foil logo + thick 4-mil anti-tarnish polybags for transit.",
+          "status": "Idea",
+          "priority": "Medium",
+          "assignee": "Aaniya",
+          "budget": "₹22,000",
+          "link": "",
+          "thumb": "",
+          "subtasks": []
+        },
+        {
+          "id": "card-14",
+          "title": "B2B Corrugated Boxes, Barcode Tags & Courier Setup",
+          "notes": "Onboard Shiprocket / BlueDart / Delhivery with transit insurance for high-value wholesale parcels. Print thermal SKU labels.",
+          "status": "Idea",
+          "priority": "Medium",
+          "assignee": "Rishanku",
+          "budget": "₹8,000",
+          "link": "",
+          "thumb": "",
+          "subtasks": []
+        }
+      ]
+    },
+    {
+      "id": "col-ops",
+      "title": "Legal, Finance & Launch Ops",
+      "subtitle": "GST, Udyam, banking, invoicing & policies",
+      "cards": [
+        {
+          "id": "card-15",
+          "title": "GST, Udyam Registration & Current Account",
+          "notes": "Register partnership/LLP entity, obtain GSTIN (3% GST on imitation/precious rules check with CA), open current bank account.",
+          "status": "In Progress",
+          "priority": "High",
+          "assignee": "Rishanku",
+          "budget": "₹10,000",
+          "link": "",
+          "thumb": "",
+          "subtasks": [
+            {
+              "text": "Consult CA on HSN 7117 (3% GST) compliance",
+              "done": true
+            },
+            {
+              "text": "Submit Udyam MSME certificate",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "card-16",
+          "title": "Draft B2B Payment, Return & Damage Policy",
+          "notes": "50% advance on custom orders, 100% before dispatch for ready stock. Mandatory unboxing video within 48 hrs for transit damage claims.",
+          "status": "Done",
+          "priority": "Medium",
+          "assignee": "Both",
+          "budget": "",
+          "link": "",
+          "thumb": "",
+          "subtasks": []
+        }
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "id": "note-1797831350634",
+      "author": "Rishanku",
+      "timestamp": "Dec 21 · 11:05 AM",
+      "text": "Hello my princess"
+    }
+  ]
+}
