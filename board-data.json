@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T15:04:39.184Z",
+  "updatedAt": "2026-12-22T15:05:24.354Z",
   "meta": {
     "brandTitle": "Atelier Aurum — Wholesale Vision",
     "foundersSubtitle": "Rishanku & Aaniya · Jewellery Wholesale Atelier",
@@ -364,6 +364,12 @@
     }
   ],
   "notes": [
+    {
+      "id": "note-1797951919189",
+      "author": "Rishanku",
+      "timestamp": "Dec 22 · 08:35 PM",
+      "text": "hello dummy"
+    },
     {
       "id": "note-1797951607064",
       "author": "Aaniya",
