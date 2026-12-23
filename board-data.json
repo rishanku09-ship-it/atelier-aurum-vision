@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-23T08:47:09.795Z",
+  "updatedAt": "2026-12-23T10:10:15.744Z",
   "meta": {
-    "brandTitle": "Atelier Aurum — Wholesale Vision",
-    "foundersSubtitle": "Rishanku & Aaniya · Jewellery Wholesale Atelier",
+    "brandTitle": "Kundan Katha— Wholesale Planner",
+    "foundersSubtitle": "RISHANKU & AANIYA · JEWELLERY WHOLESALE",
     "manifesto": "Crafting India’s most coveted quiet-luxury demi-fine & festive wholesale jewellery house—engineered for modern boutiques.",
     "launchDate": "2027-03-15",
     "revenueTarget": "₹5,00,000",
@@ -137,17 +137,17 @@
     },
     {
       "id": "col-sourcing",
-      "title": "Sourcing & Karigars",
-      "subtitle": "Jaipur, Rajkot, Surat, Mumbai & Delhi hubs",
+      "title": "Sourcing",
+      "subtitle": "kolkata",
       "cards": [
         {
           "id": "card-4",
-          "title": "Shortlist 10 Verified Suppliers (Jaipur & Rajkot)",
-          "notes": "Jaipur for Kundan/Meenakari & brass semi-precious; Rajkot for imitation gold & temple jewellery; Surat for AD/CZ stones.",
+          "title": "Shortlist 10 Verified Suppliers (kolkata)",
+          "notes": "",
           "status": "In Progress",
           "priority": "High",
           "assignee": "Rishanku",
-          "budget": "₹20,000",
+          "budget": "",
           "link": "",
           "thumb": "",
           "subtasks": [
@@ -194,7 +194,7 @@
       "cards": [
         {
           "id": "card-7",
-          "title": "Curate Launch Lineup (40 Hero SKUs)",
+          "title": "Finalize  products to start",
           "notes": "15 Minimal Daily Wear (anti-tarnish), 12 Statement Earrings, 8 Kundan/Festive Chokers, 5 Bridal/Cocktail Sets.",
           "status": "In Progress",
           "priority": "High",
@@ -215,7 +215,7 @@
         },
         {
           "id": "card-8",
-          "title": "Build Wholesale Margin & Tiered Slab Sheet",
+          "title": "Pricing  Sheet",
           "notes": "Calculate landed cost + packaging + GST. Set slabs: 10–49 pcs (45% margin), 50–99 pcs (38% margin), 100+ pcs (32% margin).",
           "status": "Approved",
           "priority": "High",
@@ -267,8 +267,8 @@
         },
         {
           "id": "card-11",
-          "title": "Launch ₹4,999 Wholesale Sample Discovery Kit",
-          "notes": "Low-friction 12-piece trial box for new boutique buyers; adjustable against their first ₹25,000 bulk order.",
+          "title": "Launch ₹2500 Wholesale Sample Discovery Kit",
+          "notes": "Low-friction 8-piece trial box for new boutique buyers; adjustable against their first ₹25,000 bulk order.",
           "status": "Approved",
           "priority": "High",
           "assignee": "Both",
