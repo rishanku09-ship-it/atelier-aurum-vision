@@ -1,0 +1,2904 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Aurum — Partner Ledger & Cold-Call CRM</title>
+
+  <!-- Google Fonts: Cormorant Garamond, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet 1.9.4 CSS (100% Keyless Esri ArcGIS Online World Gray Canvas) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            alabaster: '#F8F6F2',
+            ivory: '#FFFFFF',
+            champagne: '#E7E0D4',
+            charcoal: '#1A1816',
+            taupe: '#78716C',
+            gold: {
+              DEFAULT: '#B8935A',
+              dark: '#967238',
+              light: '#D4AF6A',
+            },
+            obsidian: {
+              DEFAULT: '#0D0C0B',
+              card: '#161513',
+              elevated: '#1F1D1A',
+              border: 'rgba(212, 175, 106, 0.18)',
+              ink: '#F4EFE6',
+              muted: '#9C948A',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #F8F6F2;
+      --bg-card: #FFFFFF;
+      --bg-glass: rgba(248, 246, 242, 0.88);
+      --border-hairline: #E7E0D4;
+      --text-primary: #1A1816;
+      --text-secondary: #78716C;
+      --accent-gold: #B8935A;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    html.dark {
+      --bg-canvas: #0D0C0B;
+      --bg-card: #161513;
+      --bg-glass: rgba(13, 12, 11, 0.88);
+      --border-hairline: rgba(212, 175, 106, 0.18);
+      --text-primary: #F4EFE6;
+      --text-secondary: #9C948A;
+      --accent-gold: #D4AF6A;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      transition: background-color 0.45s var(--ease-spring), color 0.45s var(--ease-spring);
+      overflow-x: hidden;
+    }
+
+    .glass-bar {
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-hairline);
+    }
+    html.dark .glass-panel {
+      background: rgba(22, 21, 19, 0.9);
+    }
+
+    .lux-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      transition: transform 0.35s var(--ease-spring),
+                  box-shadow 0.35s var(--ease-spring),
+                  border-color 0.35s var(--ease-spring),
+                  background-color 0.4s var(--ease-spring);
+    }
+    .lux-card:hover {
+      border-color: rgba(184, 147, 90, 0.48);
+      box-shadow: 0 14px 32px -14px rgba(26, 24, 22, 0.08);
+    }
+    html.dark .lux-card:hover {
+      box-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Animated Sliding Nav Pill */
+    .nav-pill-bg {
+      transition: transform 0.42s var(--ease-spring), width 0.42s var(--ease-spring);
+    }
+
+    /* Staggered Row Entrance */
+    @keyframes staggerUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stagger-item {
+      animation: staggerUp 0.5s var(--ease-spring) both;
+    }
+
+    /* Table Row Hover Hairline */
+    .ledger-row {
+      position: relative;
+      transition: background-color 0.25s var(--ease-spring);
+    }
+    .ledger-row:hover {
+      background-color: rgba(184, 147, 90, 0.055);
+    }
+    html.dark .ledger-row:hover {
+      background-color: rgba(212, 175, 106, 0.065);
+    }
+
+    /* Elastic Micro-Bounce */
+    @keyframes tickPop {
+      0% { transform: scale(0.84); }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .tick-pop {
+      animation: tickPop 0.34s var(--ease-bounce);
+    }
+
+    /* Spring-Eased Side Drawers & Modals */
+    .overlay-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s var(--ease-spring);
+    }
+    .overlay-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .side-drawer {
+      transform: translateX(100%);
+      transition: transform 0.46s var(--ease-spring);
+    }
+    .overlay-backdrop.open .side-drawer {
+      transform: translateX(0);
+    }
+    .modal-box {
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      transition: opacity 0.35s var(--ease-spring), transform 0.42s var(--ease-spring);
+    }
+    .overlay-backdrop.open .modal-box {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Cell-Tap Field Focus Glow */
+    @keyframes fieldGlow {
+      0% { box-shadow: 0 0 0 0 rgba(184, 147, 90, 0.5); }
+      50% { box-shadow: 0 0 0 5px rgba(184, 147, 90, 0.2); }
+      100% { box-shadow: 0 0 0 0 rgba(184, 147, 90, 0); }
+    }
+    .field-highlight {
+      animation: fieldGlow 1.1s var(--ease-spring);
+      border-color: var(--accent-gold) !important;
+    }
+
+    /* Smooth Conditional Reminder Expansion */
+    .expandable-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.42s var(--ease-spring), opacity 0.35s var(--ease-spring), margin 0.35s var(--ease-spring);
+    }
+    .expandable-panel.expanded {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 0.75rem;
+    }
+    .expandable-inner {
+      overflow: hidden;
+    }
+
+    /* Keyless Architectural Flat Map Styling (Leaflet + OSM) */
+    #leafletMap {
+      background-color: #EFECE6;
+      z-index: 1;
+    }
+    html.dark #leafletMap {
+      background-color: #141311;
+    /* Keyless Architectural Flat Map Styling (Leaflet + Esri ArcGIS Online) */
+    #leafletMap {
+      background-color: #EFECE6;
+      z-index: 1;
+    }
+    html.dark #leafletMap {
+      background-color: #141311;
+    }
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      opacity: 0.55;
+      background: transparent !important;
+    }
+
+    /* Pulsing Custom Coloured Map Pins */
+    .custom-pin-wrap {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pin-pulse {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      opacity: 0.32;
+      animation: pinHalo 2.2s infinite var(--ease-spring);
+    }
+    @keyframes pinHalo {
+      0% { transform: scale(0.8); opacity: 0.55; }
+      100% { transform: scale(1.95); opacity: 0; }
+    }
+    .pin-core {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      transition: transform 0.3s var(--ease-bounce);
+    }
+    .custom-pin-wrap:hover .pin-core,
+    .custom-pin-wrap.active-pin .pin-core {
+      transform: scale(1.22);
+    }
+
+    /* Luxury Map Tooltip */
+    .leaflet-tooltip.lux-tooltip {
+      background: rgba(26, 24, 22, 0.94);
+      color: #F4EFE6;
+      border: 1px solid rgba(212, 175, 106, 0.38);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .leaflet-tooltip.lux-tooltip::before {
+      border-top-color: rgba(26, 24, 22, 0.94);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(184, 147, 90, 0.3); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(184, 147, 90, 0.55); }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-gold/25">
+
+  <!-- ==================== STICKY GLASSMORPHIC TOP BAR ==================== -->
+  <header class="glass-bar sticky top-0 z-40 w-full">
+    <div class="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-full border border-gold/50 flex items-center justify-center shrink-0 bg-gold/10">
+            <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M12 2L19 9L12 22L5 9L12 2Z" stroke-linejoin="round"/>
+              <path d="M5 9H19" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-serif text-lg sm:text-xl font-semibold tracking-wide truncate leading-tight">
+              Atelier Aurum — Partner Ledger
+            </h1>
+            <p class="text-[10px] uppercase tracking-[0.2em] text-taupe dark:text-obsidian-muted hidden sm:block">
+              Rishanku &amp; Aaniya · Cold-Call CRM
+            </p>
+          </div>
+        </div>
+
+        <!-- Center: Sliding Pill Navigation (Desktop) -->
+        <nav class="hidden xl:flex items-center relative p-1 rounded-full bg-champagne/45 dark:bg-obsidian-card border border-champagne dark:border-obsidian-border">
+          <div id="navPillIndicator" class="nav-pill-bg absolute top-1 bottom-1 left-1 rounded-full bg-charcoal dark:bg-gold shadow-sm pointer-events-none"></div>
+          <button onclick="switchTab('data')" data-tab="data" class="nav-btn relative z-10 px-4 py-1.5 text-xs font-medium tracking-wide rounded-full transition-colors">DATA</button>
+          <button onclick="switchTab('map')" data-tab="map" class="nav-btn relative z-10 px-4 py-1.5 text-xs font-medium tracking-wide rounded-full transition-colors">MAP</button>
+          <button onclick="switchTab('feedback')" data-tab="feedback" class="nav-btn relative z-10 px-4 py-1.5 text-xs font-medium tracking-wide rounded-full transition-colors">FEEDBACK</button>
+          <button onclick="switchTab('reminders')" data-tab="reminders" class="nav-btn relative z-10 px-4 py-1.5 text-xs font-medium tracking-wide rounded-full transition-colors flex items-center gap-1.5">
+            REMINDERS
+            <span id="navReminderBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-gold text-white dark:bg-obsidian dark:text-gold">0</span>
+          </button>
+          <button onclick="switchTab('insights')" data-tab="insights" class="nav-btn relative z-10 px-4 py-1.5 text-xs font-medium tracking-wide rounded-full transition-colors">INSIGHTS</button>
+        </nav>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button onclick="toggleActiveEditor()" title="Switch active co-founder"
+                  class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full border border-champagne dark:border-obsidian-border bg-white/80 dark:bg-obsidian-card text-xs font-medium hover:border-gold/60 transition-all">
+            <span class="w-2 h-2 rounded-full bg-gold"></span>
+            <span class="text-taupe dark:text-obsidian-muted">Editing as:</span>
+            <span id="activeEditorLabel" class="font-semibold">Rishanku</span>
+          </button>
+
+          <button onclick="openSyncModal()" title="GitHub Sync & Export"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian text-xs font-medium hover:opacity-90 transition-all shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="hidden sm:inline">GitHub Sync</span>
+            <span id="unsavedDot" class="hidden w-2 h-2 rounded-full bg-amber-400 dark:bg-obsidian animate-pulse"></span>
+          </button>
+
+          <button onclick="toggleTheme()" title="Toggle Light / Dark Mode"
+                  class="p-2 rounded-full hover:bg-gold/10 text-taupe dark:text-obsidian-muted hover:text-gold transition-colors">
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" stroke-linecap="round"/>
+            </svg>
+            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile/Tablet Sub-Nav -->
+      <div class="flex xl:hidden items-center justify-between gap-2 pb-2.5 pt-1 border-t border-champagne/60 dark:border-obsidian-border overflow-x-auto text-[11px] font-medium tracking-wider">
+        <div class="flex items-center gap-1.5">
+          <button onclick="switchTab('data')" data-mtab="data" class="mnav-btn px-3 py-1 rounded-full transition-colors">DATA</button>
+          <button onclick="switchTab('map')" data-mtab="map" class="mnav-btn px-3 py-1 rounded-full transition-colors">MAP</button>
+          <button onclick="switchTab('feedback')" data-mtab="feedback" class="mnav-btn px-3 py-1 rounded-full transition-colors">FEEDBACK</button>
+          <button onclick="switchTab('reminders')" data-mtab="reminders" class="mnav-btn px-3 py-1 rounded-full transition-colors">REMINDERS</button>
+          <button onclick="switchTab('insights')" data-mtab="insights" class="mnav-btn px-3 py-1 rounded-full transition-colors">INSIGHTS</button>
+        </div>
+        <button onclick="toggleActiveEditor()" class="text-[11px] px-2.5 py-0.5 rounded-full border border-gold/40 text-gold shrink-0">
+          As: <span class="mobile-editor-name">Rishanku</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== TAB 1: DATA (PARTNER LEDGER) ==================== -->
+    <section id="view-data" class="tab-view space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.22em] text-gold font-medium mb-1">Master Directory</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-medium leading-tight">Partner Ledger</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative">
+            <input id="dataSearch" type="text" placeholder="Search brand, city, @handle..." oninput="renderDataTable()"
+                   class="pl-9 pr-3.5 py-2 text-xs rounded-full border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card focus:outline-none focus:border-gold w-56 sm:w-64 transition-colors" />
+            <svg class="w-3.5 h-3.5 text-taupe absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <select id="dataStageFilter" onchange="renderDataTable()"
+                  class="px-3.5 py-2 text-xs rounded-full border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card focus:outline-none focus:border-gold cursor-pointer">
+            <option value="All">All Stages</option>
+            <option value="New Lead">New Lead</option>
+            <option value="Cold Called">Cold Called</option>
+            <option value="Interested">Interested</option>
+            <option value="Sample Requested">Sample Requested</option>
+            <option value="Active Partner">Active Partner</option>
+          </select>
+
+          <button onclick="addNewPartner()"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gold text-white text-xs font-medium hover:bg-gold-dark transition-all shadow-sm">
+            <span>+ Add Partner</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Coloured Tick-Mark Label Filter Chips + Add Label (+) -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="dataLabelChips" class="flex flex-wrap items-center gap-2"></div>
+        <button onclick="openLabelModal()" title="Create or manage coloured labels"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-dashed border-gold/70 text-gold hover:bg-gold hover:text-white text-xs font-medium transition-all">
+          <span class="text-sm leading-none">+</span> Add Label
+        </button>
+      </div>
+
+      <!-- Numbered Ledger Table -->
+      <div class="lux-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-champagne dark:border-obsidian-border text-[10px] uppercase tracking-[0.18em] text-taupe dark:text-obsidian-muted bg-alabaster/70 dark:bg-obsidian/50">
+                <th class="py-3.5 pl-5 pr-3 font-mono w-16">#</th>
+                <th class="py-3.5 px-4">Brand Name</th>
+                <th class="py-3.5 px-4">
+                  <div class="flex items-center gap-2">
+                    <span>Labels</span>
+                    <button onclick="openLabelModal()" title="Add custom coloured label"
+                            class="w-4 h-4 rounded-full bg-gold/15 text-gold hover:bg-gold hover:text-white flex items-center justify-center text-[11px] font-bold transition-colors">+</button>
+                  </div>
+                </th>
+                <th class="py-3.5 px-4">Website</th>
+                <th class="py-3.5 px-4">Instagram ID</th>
+                <th class="py-3.5 px-4">Location</th>
+                <th class="py-3.5 pl-4 pr-5 text-right">Outreach Stage</th>
+              </tr>
+            </thead>
+            <tbody id="dataTableBody" class="divide-y divide-champagne/60 dark:divide-obsidian-border text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MAP (KEYLESS FLAT MAP) ==================== -->
+    <section id="view-map" class="tab-view hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.22em] text-gold font-medium mb-1">Geographic Intelligence</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-medium leading-tight">Synced Partner Map</h2>
+        </div>
+        <p class="text-xs text-taupe dark:text-obsidian-muted">100% keyless Esri ArcGIS World Gray Canvas · Click any coloured pointer to inspect or log call feedback.</p>
+      </div>
+
+      <div class="relative rounded-3xl overflow-hidden border border-champagne dark:border-obsidian-border shadow-lg h-[72vh] min-h-[520px]">
+        <div id="leafletMap" class="w-full h-full"></div>
+
+        <!-- Floating Top-Left: Search & Label Filters -->
+        <div class="absolute top-4 left-4 z-[400] max-w-[calc(100%-2rem)] sm:max-w-md pointer-events-auto">
+          <div class="glass-panel rounded-2xl p-2.5 shadow-md space-y-2">
+            <input id="mapSearch" type="text" placeholder="Find partner or city on map..." oninput="renderMapMarkers()"
+                   class="w-full px-3.5 py-1.5 text-xs rounded-full border border-champagne dark:border-obsidian-border bg-white/85 dark:bg-obsidian/85 focus:outline-none focus:border-gold" />
+            <div id="mapLabelFilters" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Floating Top-Right: Style Switcher, Pin Counter & Fit All -->
+        <div class="absolute top-4 right-4 z-[400] hidden sm:flex items-center gap-2 pointer-events-auto">
+          <div class="glass-panel p-1 rounded-full shadow-md flex items-center text-[11px] font-medium">
+            <button id="mapStyleCanvasBtn" onclick="setMapStyleMode('canvas')" class="px-2.5 py-1 rounded-full bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian transition-all">Minimal Canvas</button>
+            <button id="mapStyleStreetsBtn" onclick="setMapStyleMode('streets')" class="px-2.5 py-1 rounded-full text-taupe hover:text-charcoal dark:hover:text-obsidian-ink transition-all">Detailed Streets</button>
+          </div>
+          <div id="mapStatsPill" class="glass-panel px-3.5 py-2 rounded-full text-xs font-medium shadow-md">0 Pins Visible</div>
+          <button onclick="fitAllMapPins()" class="glass-panel px-3.5 py-2 rounded-full text-xs font-medium hover:border-gold transition-colors shadow-md">Fit All Pins</button>
+        </div>
+
+        <!-- Floating Bottom-Left: Indian Jewellery Hubs Quick-Fly -->
+        <div class="absolute bottom-4 left-4 right-4 sm:right-auto z-[400] pointer-events-auto">
+          <div class="glass-panel rounded-2xl p-2 shadow-md flex items-center gap-1.5 overflow-x-auto">
+            <span class="text-[10px] uppercase tracking-wider text-gold font-semibold px-2 shrink-0">Hubs:</span>
+            <button onclick="flyToHub('All India', 22.5, 79.0, 5)" class="px-2.5 py-1 rounded-full text-[11px] font-medium hover:bg-gold/15 hover:text-gold transition-colors shrink-0">All India</button>
+            <button onclick="flyToHub('Jaipur', 26.9196, 75.8260, 13)" class="px-2.5 py-1 rounded-full text-[11px] font-medium hover:bg-gold/15 hover:text-gold transition-colors shrink-0">Jaipur</button>
+            <button onclick="flyToHub('Mumbai', 18.9515, 72.8322, 13)" class="px-2.5 py-1 rounded-full text-[11px] font-medium hover:bg-gold/15 hover:text-gold transition-colors shrink-0">Mumbai</button>
+            <button onclick="flyToHub('Delhi', 28.6562, 77.2300, 12)" class="px-2.5 py-1 rounded-full text-[11px] font-medium hover:bg-gold/15 hover:text-gold transition-colors shrink-0">Delhi</button>
+            <button onclick="flyToHub('Rajkot', 22.3039, 70.8022, 12)" class="px-2.5 py-1 rounded-full text-[11px] font-medium hover:bg-gold/15 hover:text-gold transition-colors shrink-0">Rajkot</button>
+            <button onclick="flyToHub('Surat', 21.1702, 72.8311, 12)" class="px-2.5 py-1 rounded-full text-[11px] font-medium hover:bg-gold/15 hover:text-gold transition-colors shrink-0">Surat</button>
+            <button onclick="flyToHub('Kolkata', 22.5816, 88.3536, 13)" class="px-2.5 py-1 rounded-full text-[11px] font-medium hover:bg-gold/15 hover:text-gold transition-colors shrink-0">Kolkata</button>
+            <button onclick="flyToHub('Hyderabad', 17.3616, 78.4747, 13)" class="px-2.5 py-1 rounded-full text-[11px] font-medium hover:bg-gold/15 hover:text-gold transition-colors shrink-0">Hyderabad</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: FEEDBACK (COLD-CALL CRM) ==================== -->
+    <section id="view-feedback" class="tab-view hidden space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.22em] text-gold font-medium mb-1">Post-Call Intelligence</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-medium leading-tight">Cold-Call Feedback Ledger</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <input id="feedbackSearch" type="text" placeholder="Search brand, city or call notes..." oninput="renderFeedbackTable()"
+                 class="px-4 py-2 text-xs rounded-full border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card focus:outline-none focus:border-gold w-56" />
+          <button onclick="openQuestionStudio()"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-gold text-gold hover:bg-gold hover:text-white text-xs font-medium transition-all">
+            ✎ Edit Questions
+          </button>
+        </div>
+      </div>
+
+      <div class="lux-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-champagne dark:border-obsidian-border text-[10px] uppercase tracking-[0.18em] text-taupe dark:text-obsidian-muted bg-alabaster/70 dark:bg-obsidian/50">
+                <th class="py-3.5 pl-5 pr-3 font-mono w-16">#</th>
+                <th class="py-3.5 px-4">Brand</th>
+                <th class="py-3.5 px-4">Labels</th>
+                <th class="py-3.5 px-4">Location</th>
+                <th class="py-3.5 px-4">Call Status</th>
+                <th class="py-3.5 px-4">Star Rating</th>
+                <th class="py-3.5 px-4">Callback Status</th>
+                <th class="py-3.5 pl-4 pr-5 text-right">Last Called</th>
+              </tr>
+            </thead>
+            <tbody id="feedbackTableBody" class="divide-y divide-champagne/60 dark:divide-obsidian-border text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: REMINDERS (FOLLOW-UP QUEUE) ==================== -->
+    <section id="view-reminders" class="tab-view hidden space-y-6">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.22em] text-gold font-medium mb-1">Follow-Up Engine</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-medium leading-tight">Scheduled Callbacks</h2>
+      </div>
+      <div id="remindersGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- ==================== TAB 5: INSIGHTS (PIPELINE & ANALYTICS) ==================== -->
+    <section id="view-insights" class="tab-view hidden space-y-8">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.22em] text-gold font-medium mb-1">Executive Analytics</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-medium leading-tight">Pipeline &amp; Wholesale Insights</h2>
+      </div>
+
+      <!-- 4 Animated KPI Summary Cards -->
+      <div id="insightsKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Interactive Outreach Pipeline -->
+      <div class="lux-card rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-2xl font-medium">Outreach Pipeline</h3>
+          <button id="clearPipelineFilterBtn" onclick="setPipelineFilter('All')" class="hidden text-xs text-gold underline">Clear Stage Filter</button>
+        </div>
+        <div id="pipelineStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+        <div id="pipelineFilteredList" class="hidden pt-4 border-t border-champagne dark:border-obsidian-border grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- 3 Custom SVG / CSS Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lux-card rounded-2xl p-6 space-y-5">
+          <h3 class="font-serif text-xl font-medium">Label Distribution</h3>
+          <div id="labelDonutContainer" class="flex flex-col items-center justify-center gap-5"></div>
+        </div>
+        <div class="lux-card rounded-2xl p-6 space-y-5">
+          <h3 class="font-serif text-xl font-medium">Top Jewellery Hubs</h3>
+          <div id="citiesBarContainer" class="space-y-3"></div>
+        </div>
+        <div class="lux-card rounded-2xl p-6 space-y-5">
+          <h3 class="font-serif text-xl font-medium">Call Rating Distribution</h3>
+          <div id="ratingsChartContainer" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Shared Co-Founder Activity Log -->
+      <div class="lux-card rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-xl font-medium">Shared Co-Founder Activity Log</h3>
+          <span class="text-[11px] text-taupe">Rishanku &amp; Aaniya</span>
+        </div>
+        <div id="activityFeedList" class="divide-y divide-champagne/60 dark:divide-obsidian-border"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== UNIFIED SIDE DRAWER (DATA & FEEDBACK) ==================== -->
+  <div id="partnerDrawerBackdrop" class="overlay-backdrop fixed inset-0 z-50 bg-charcoal/45 dark:bg-black/70 backdrop-blur-xs flex justify-end" onclick="if(event.target===this) closePartnerDrawer()">
+    <div class="side-drawer w-full max-w-xl bg-alabaster dark:bg-obsidian h-full shadow-2xl border-l border-champagne dark:border-obsidian-border flex flex-col">
+
+      <!-- Drawer Header -->
+      <div class="px-6 py-4 border-b border-champagne dark:border-obsidian-border bg-white/80 dark:bg-obsidian-card/80 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 mb-0.5">
+              <span id="drawerIndexBadge" class="font-mono text-xs font-semibold text-gold">#001</span>
+              <span id="drawerLabelBadge"></span>
+            </div>
+            <h3 id="drawerBrandHeading" class="font-serif text-2xl font-semibold truncate">Partner Name</h3>
+          </div>
+          <button onclick="closePartnerDrawer()" class="p-2 rounded-full hover:bg-gold/10 text-taupe transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <div class="flex p-1 rounded-full bg-champagne/45 dark:bg-obsidian border border-champagne dark:border-obsidian-border text-xs font-medium">
+          <button id="drawerModeDataBtn" onclick="setDrawerMode('data')" class="flex-1 py-1.5 rounded-full transition-all">Partner Data</button>
+          <button id="drawerModeFeedbackBtn" onclick="setDrawerMode('feedback')" class="flex-1 py-1.5 rounded-full transition-all">Cold-Call Feedback</button>
+        </div>
+      </div>
+
+      <!-- DATA EDITOR BODY -->
+      <div id="drawerDataBody" class="flex-1 overflow-y-auto p-6 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] uppercase tracking-widest text-taupe mb-1.5">Brand Name</label>
+            <input id="fBrandName" type="text" oninput="liveUpdateField('brandName', this.value)"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card text-sm font-medium focus:outline-none focus:border-gold" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] uppercase tracking-widest text-taupe mb-1.5">Outreach Stage</label>
+            <select id="fStage" onchange="liveUpdateField('outreachStage', this.value)"
+                    class="w-full px-3.5 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold">
+              <option value="New Lead">New Lead</option>
+              <option value="Cold Called">Cold Called</option>
+              <option value="Interested">Interested</option>
+              <option value="Sample Requested">Sample Requested</option>
+              <option value="Active Partner">Active Partner</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] uppercase tracking-widest text-taupe mb-1.5">Jewellery Specialty</label>
+            <input id="fSpecialty" type="text" placeholder="Kundan, AD/CZ, 18k Anti-Tarnish..." oninput="liveUpdateField('specialty', this.value)"
+                   class="w-full px-3.5 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <!-- Coloured Tick-Mark Label Selector -->
+        <div id="fLabelSection" class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[10px] uppercase tracking-widest text-taupe">Coloured Tick-Mark Label</label>
+            <button onclick="openLabelModal()" class="text-[11px] text-gold hover:underline font-medium">+ Add / Manage Labels</button>
+          </div>
+          <div id="drawerLabelSelector" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Website & Instagram -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[10px] uppercase tracking-widest text-taupe mb-1.5">Website URL</label>
+            <div class="flex gap-1.5">
+              <input id="fWebsite" type="url" placeholder="https://brand.com" oninput="liveUpdateField('website', this.value)"
+                     class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+              <button onclick="openCurrentWebsite()" title="Open Website" class="px-2.5 rounded-xl border border-champagne dark:border-obsidian-border hover:border-gold text-xs">↗</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] uppercase tracking-widest text-taupe mb-1.5">Instagram ID</label>
+            <div class="flex gap-1.5">
+              <input id="fInstagram" type="text" placeholder="@brandjewels" oninput="liveUpdateField('instagram', this.value)"
+                     class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+              <button onclick="openCurrentInstagram()" title="Open Instagram" class="px-2.5 rounded-xl border border-champagne dark:border-obsidian-border hover:border-gold text-xs">IG</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual Location Section -->
+        <div id="fLocationSection" class="rounded-2xl border border-champagne dark:border-obsidian-border bg-white/75 dark:bg-obsidian-card/75 p-4 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] uppercase tracking-widest text-gold font-semibold">Location &amp; Map Sync</span>
+            <div class="flex p-0.5 rounded-full bg-champagne/50 dark:bg-obsidian text-[11px]">
+              <button id="locTabLink" onclick="setLocationInputMode('link')" class="px-2.5 py-1 rounded-full font-medium transition-all">Paste Maps Link</button>
+              <button id="locTabManual" onclick="setLocationInputMode('manual')" class="px-2.5 py-1 rounded-full font-medium transition-all">Manual Location</button>
+            </div>
+          </div>
+
+          <!-- Paste Google Maps Link -->
+          <div id="locModeLink" class="space-y-2">
+            <div class="flex gap-2">
+              <input id="fMapsUrl" type="url" placeholder="Paste Google Maps link (@lat,lng or place URL)..."
+                     oninput="liveUpdateField('mapsUrl', this.value)"
+                     class="flex-1 px-3 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian text-xs focus:outline-none focus:border-gold" />
+              <button onclick="parseGoogleMapsLink()" class="px-3.5 py-2 rounded-xl bg-gold text-white text-xs font-medium hover:bg-gold-dark transition-colors shrink-0">
+                Parse Pin
+              </button>
+            </div>
+            <div id="mapsParseFeedback" class="text-[11px] text-taupe">Extracts @lat,lng, q=lat,lng, !3dlat!4dlng, or Indian hub city names automatically.</div>
+          </div>
+
+          <!-- Manual Location -->
+          <div id="locModeManual" class="hidden space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] text-taupe mb-1">City / Jewellery Hub</label>
+                <input id="fCity" list="indianHubsList" type="text" placeholder="e.g. Jaipur"
+                       onchange="handleManualCityChange(this.value)"
+                       class="w-full px-3 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian text-xs focus:outline-none focus:border-gold" />
+                <datalist id="indianHubsList"></datalist>
+              </div>
+              <div>
+                <label class="block text-[10px] text-taupe mb-1">Market / Area</label>
+                <input id="fMarket" type="text" placeholder="e.g. Johari Bazaar"
+                       oninput="liveUpdateField('market', this.value)"
+                       class="w-full px-3 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian text-xs focus:outline-none focus:border-gold" />
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] text-taupe mb-1">State</label>
+                <input id="fState" type="text" placeholder="Rajasthan" oninput="liveUpdateField('state', this.value)"
+                       class="w-full px-2.5 py-1.5 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian text-xs focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-taupe mb-1">Lat</label>
+                <input id="fLat" type="number" step="0.0001" oninput="liveUpdateCoord('lat', this.value)"
+                       class="w-full px-2.5 py-1.5 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian font-mono text-[11px] focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-taupe mb-1">Lng</label>
+                <input id="fLng" type="number" step="0.0001" oninput="liveUpdateCoord('lng', this.value)"
+                       class="w-full px-2.5 py-1.5 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian font-mono text-[11px] focus:outline-none focus:border-gold" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1 text-[11px]">
+            <span id="drawerCoordPreview" class="font-mono text-taupe">Pin: Not set</span>
+            <button onclick="openCurrentGoogleMaps()" class="text-gold hover:underline font-medium">Open in Google Maps ↗</button>
+          </div>
+        </div>
+
+        <!-- Contact & General Notes -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[10px] uppercase tracking-widest text-taupe mb-1.5">Contact Person / Desk</label>
+            <input id="fContact" type="text" placeholder="e.g. Rajesh Khandelwal (Owner)" oninput="liveUpdateField('contactPerson', this.value)"
+                   class="w-full px-3.5 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-widest text-taupe mb-1.5">General Partner Notes</label>
+            <textarea id="fNotes" rows="2" placeholder="MOQ, plating quality, dispatch speed..." oninput="liveUpdateField('notes', this.value)"
+                      class="w-full px-3.5 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLD-CALL FEEDBACK BODY -->
+      <div id="drawerFeedbackBody" class="hidden flex-1 overflow-y-auto p-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] uppercase tracking-widest text-gold font-semibold">Cold-Call Questionnaire</p>
+            <p class="text-xs text-taupe">Logging as <strong id="fbLoggerName" class="text-charcoal dark:text-obsidian-ink">Rishanku</strong></p>
+          </div>
+          <button onclick="openQuestionStudio()" class="px-3 py-1.5 rounded-full border border-gold/50 text-gold hover:bg-gold hover:text-white text-[11px] font-medium transition-colors">
+            ✎ Edit Questions
+          </button>
+        </div>
+
+        <div id="feedbackQuestionsContainer" class="space-y-4"></div>
+
+        <button onclick="saveColdCallEntry()"
+                class="w-full py-3 rounded-full bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian text-xs font-semibold tracking-wide hover:opacity-90 transition-opacity shadow-md">
+          Save Call Log &amp; Sync Reminder
+        </button>
+
+        <div class="pt-4 border-t border-champagne dark:border-obsidian-border space-y-3">
+          <h4 class="font-serif text-lg font-medium">Call History Log</h4>
+          <div id="partnerCallHistoryList" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="px-6 py-3.5 border-t border-champagne dark:border-obsidian-border bg-white/80 dark:bg-obsidian-card/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button onclick="duplicateCurrentPartner()" class="px-3 py-1.5 rounded-full border border-champagne dark:border-obsidian-border text-xs hover:border-gold transition-colors">Duplicate</button>
+          <button onclick="deleteCurrentPartner()" class="px-3 py-1.5 rounded-full text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors">Delete</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="locateCurrentPartnerOnMap()" class="px-3.5 py-1.5 rounded-full border border-champagne dark:border-obsidian-border hover:border-gold text-xs font-medium transition-colors">
+            Locate on Map
+          </button>
+          <button onclick="closePartnerDrawer()" class="px-4 py-1.5 rounded-full bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian text-xs font-medium hover:opacity-90 transition-opacity">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CREATE & MANAGE COLOURED LABELS ==================== -->
+  <div id="labelModalBackdrop" class="overlay-backdrop fixed inset-0 z-50 bg-charcoal/50 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeLabelModal()">
+    <div class="modal-box w-full max-w-md bg-alabaster dark:bg-obsidian rounded-3xl shadow-2xl border border-champagne dark:border-obsidian-border p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold">Coloured Tick-Mark System</p>
+          <h4 class="font-serif text-2xl font-medium">Partner Labels</h4>
+        </div>
+        <button onclick="closeLabelModal()" class="p-1.5 rounded-full hover:bg-gold/10 text-taupe">✕</button>
+      </div>
+
+      <!-- Existing Labels List -->
+      <div id="existingLabelsList" class="space-y-2 max-h-40 overflow-y-auto"></div>
+
+      <!-- Add New Label -->
+      <div class="pt-3 border-t border-champagne dark:border-obsidian-border space-y-3">
+        <div>
+          <label class="block text-[10px] uppercase tracking-widest text-taupe mb-1">New Label Name</label>
+          <input id="newLabelName" type="text" placeholder="e.g. Exporter, Boutique, Showroom..."
+                 class="w-full px-3.5 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-[10px] uppercase tracking-widest text-taupe">Tick &amp; Map Pin Colour</label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="pickLabelColor('#059669')" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background:#059669"></button>
+            <button type="button" onclick="pickLabelColor('#7C3AED')" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background:#7C3AED"></button>
+            <button type="button" onclick="pickLabelColor('#DB2777')" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background:#DB2777"></button>
+            <button type="button" onclick="pickLabelColor('#0891B2')" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background:#0891B2"></button>
+            <button type="button" onclick="pickLabelColor('#EA580C')" class="w-6 h-6 rounded-full border-2 border-white shadow-sm" style="background:#EA580C"></button>
+            <input id="newLabelColor" type="color" value="#059669" class="w-7 h-7 rounded-lg cursor-pointer border-0 bg-transparent" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="closeLabelModal()" class="px-4 py-2 rounded-full border border-champagne dark:border-obsidian-border text-xs font-medium">Close</button>
+        <button onclick="createCustomLabel()" class="px-5 py-2 rounded-full bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian text-xs font-medium">+ Add Label</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOMIZE QUESTIONS STUDIO ==================== -->
+  <div id="questionStudioBackdrop" class="overlay-backdrop fixed inset-0 z-50 bg-charcoal/50 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeQuestionStudio()">
+    <div class="modal-box w-full max-w-2xl bg-alabaster dark:bg-obsidian rounded-3xl shadow-2xl border border-champagne dark:border-obsidian-border overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-6 py-5 border-b border-champagne dark:border-obsidian-border flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold">Cold-Call Feedback Studio</p>
+          <h4 class="font-serif text-2xl font-medium">Customize Question Tiles</h4>
+        </div>
+        <button onclick="closeQuestionStudio()" class="p-2 rounded-full hover:bg-gold/10 text-taupe">✕</button>
+      </div>
+
+      <div id="questionStudioList" class="flex-1 overflow-y-auto p-6 space-y-3"></div>
+
+      <div class="p-5 border-t border-champagne dark:border-obsidian-border bg-white/75 dark:bg-obsidian-card/75 space-y-3">
+        <p class="text-[10px] uppercase tracking-widest text-gold font-semibold">Add Custom Question Tile</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="newQTitle" type="text" placeholder="Question prompt..." class="sm:col-span-2 px-3.5 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian text-xs focus:outline-none focus:border-gold" />
+          <select id="newQType" class="px-3 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian text-xs focus:outline-none focus:border-gold">
+            <option value="chips">Choice Chips</option>
+            <option value="rating">Star Rating (1–5)</option>
+            <option value="yesno">Yes / No</option>
+            <option value="text">Short Text</option>
+            <option value="textarea">Long Notes</option>
+          </select>
+        </div>
+        <div class="flex gap-2">
+          <input id="newQOptions" type="text" placeholder="For Choice Chips: comma-separated options (e.g. High, Medium, Low)"
+                 class="flex-1 px-3.5 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian text-xs focus:outline-none focus:border-gold" />
+          <button onclick="addNewQuestionTile()" class="px-5 py-2 rounded-full bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian text-xs font-medium shrink-0">
+            + Add Tile
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GITHUB SYNC & EXPORT ==================== -->
+  <div id="syncModalBackdrop" class="overlay-backdrop fixed inset-0 z-50 bg-charcoal/50 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeSyncModal()">
+    <div class="modal-box w-full max-w-xl bg-alabaster dark:bg-obsidian rounded-3xl shadow-2xl border border-champagne dark:border-obsidian-border overflow-hidden">
+      <div class="px-6 py-5 border-b border-champagne dark:border-obsidian-border flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold">Collaboration &amp; Backup</p>
+          <h4 class="font-serif text-2xl font-medium">GitHub Sync &amp; Export</h4>
+        </div>
+        <button onclick="closeSyncModal()" class="p-2 rounded-full hover:bg-gold/10 text-taupe">✕</button>
+      </div>
+
+      <div class="flex border-b border-champagne dark:border-obsidian-border px-6 gap-5 text-xs font-medium">
+        <button onclick="switchSyncTab('github')" data-synctab="github" class="sync-tab py-3 border-b-2 border-gold">Direct GitHub Sync</button>
+        <button onclick="switchSyncTab('json')" data-synctab="json" class="sync-tab py-3 border-b-2 border-transparent text-taupe">JSON Backup</button>
+        <button onclick="switchSyncTab('export')" data-synctab="export" class="sync-tab py-3 border-b-2 border-transparent text-taupe">CSV &amp; HTML Export</button>
+      </div>
+
+      <div class="p-6 max-h-[72vh] overflow-y-auto">
+        <!-- Tab 1: Direct GitHub Sync -->
+        <div id="syncTabGithub" class="space-y-4">
+          <p class="text-xs text-taupe dark:text-obsidian-muted leading-relaxed">
+            Sync <code class="font-mono">crm-data.json</code> directly with your GitHub repository. Your Personal Access Token is stored <strong>only</strong> in this browser's localStorage.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-taupe mb-1">GitHub Username</label>
+              <input id="ghUser" type="text" placeholder="e.g. rishanku09-ship-it" class="w-full px-3 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-taupe mb-1">Repository Name</label>
+              <input id="ghRepo" type="text" placeholder="e.g. atelier-aurum-vision" class="w-full px-3 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-taupe mb-1">Branch</label>
+              <input id="ghBranch" type="text" value="main" class="w-full px-3 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-taupe mb-1">Data File Path</label>
+              <input id="ghPath" type="text" value="crm-data.json" class="w-full px-3 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] uppercase tracking-wider text-taupe mb-1">Personal Access Token (Contents: Read &amp; Write)</label>
+            <input id="ghToken" type="password" placeholder="ghp_... or github_pat_..." class="w-full px-3 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian-card text-xs focus:outline-none focus:border-gold" />
+          </div>
+          <div id="ghStatusMsg" class="hidden text-xs px-3.5 py-2.5 rounded-xl"></div>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button onclick="pushToGitHub()" class="flex-1 px-4 py-2.5 rounded-full bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian text-xs font-medium hover:opacity-90 transition">Push Updates to GitHub</button>
+            <button onclick="pullFromGitHub()" class="flex-1 px-4 py-2.5 rounded-full border border-champagne dark:border-obsidian-border hover:border-gold text-xs font-medium transition">Pull Latest from GitHub</button>
+          </div>
+        </div>
+
+        <!-- Tab 2: JSON Backup & Restore -->
+        <div id="syncTabJson" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="downloadJsonBackup()" class="p-4 rounded-2xl border border-champagne dark:border-obsidian-border hover:border-gold text-left bg-white dark:bg-obsidian-card transition">
+              <p class="text-xs font-semibold mb-0.5">Export crm-data.json</p>
+              <p class="text-[11px] text-taupe">Download full CRM, labels &amp; questions</p>
+            </button>
+            <label class="p-4 rounded-2xl border border-champagne dark:border-obsidian-border hover:border-gold text-left bg-white dark:bg-obsidian-card transition cursor-pointer">
+              <p class="text-xs font-semibold mb-0.5">Import crm-data.json</p>
+              <p class="text-[11px] text-taupe">Restore from a JSON backup file</p>
+              <input type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)" />
+            </label>
+          </div>
+          <div class="pt-3 border-t border-champagne dark:border-obsidian-border flex items-center justify-between">
+            <span class="text-[11px] text-taupe">Reset demo partners or start empty</span>
+            <div class="flex gap-2">
+              <button onclick="resetToSampleData()" class="px-3 py-1.5 rounded-full border border-champagne dark:border-obsidian-border text-[11px] hover:border-gold">Reset Samples</button>
+              <button onclick="clearAllPartners()" class="px-3 py-1.5 rounded-full text-[11px] text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30">Clear All</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: CSV & Standalone HTML Export -->
+        <div id="syncTabExport" class="hidden space-y-3">
+          <button onclick="exportCsv()" class="w-full p-4 rounded-2xl border border-champagne dark:border-obsidian-border hover:border-gold text-left bg-white dark:bg-obsidian-card transition">
+            <p class="text-xs font-semibold mb-0.5">Download CSV Spreadsheet</p>
+            <p class="text-[11px] text-taupe">All partners, labels, locations &amp; latest cold-call feedback</p>
+          </button>
+          <button onclick="exportStandaloneHtml()" class="w-full p-4 rounded-2xl border border-champagne dark:border-obsidian-border hover:border-gold text-left bg-white dark:bg-obsidian-card transition">
+            <p class="text-xs font-semibold mb-0.5">Export Standalone crm.html</p>
+            <p class="text-[11px] text-taupe">Self-contained HTML file with your current data baked in</p>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRM MODAL ==================== -->
+  <div id="confirmModalBackdrop" class="overlay-backdrop fixed inset-0 z-50 bg-charcoal/50 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="modal-box w-full max-w-sm bg-alabaster dark:bg-obsidian rounded-3xl shadow-2xl border border-champagne dark:border-obsidian-border p-6 space-y-4">
+      <h4 id="confirmTitle" class="font-serif text-2xl font-medium">Confirm</h4>
+      <p id="confirmMsg" class="text-xs text-taupe dark:text-obsidian-muted leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="resolveConfirm(false)" class="px-4 py-2 rounded-full border border-champagne dark:border-obsidian-border text-xs font-medium">Cancel</button>
+        <button onclick="resolveConfirm(true)" class="px-4 py-2 rounded-full bg-red-600 text-white text-xs font-medium">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Leaflet 1.9.4 JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /* =========================================================================
+       1. CURATED INDIAN JEWELLERY HUBS DATABASE (42 HUBS)
+       ========================================================================= */
+    const INDIAN_HUBS = {
+      'Jaipur': { lat: 26.9196, lng: 75.8260, state: 'Rajasthan', market: 'Johari Bazaar' },
+      'Mumbai': { lat: 18.9515, lng: 72.8322, state: 'Maharashtra', market: 'Zaveri Bazaar' },
+      'Delhi': { lat: 28.6562, lng: 77.2300, state: 'Delhi', market: 'Chandni Chowk' },
+      'Sadar Bazar (Delhi)': { lat: 28.6584, lng: 77.2116, state: 'Delhi', market: 'Sadar Bazar' },
+      'Karol Bagh (Delhi)': { lat: 28.6517, lng: 77.1905, state: 'Delhi', market: 'Karol Bagh' },
+      'Rajkot': { lat: 22.3039, lng: 70.8022, state: 'Gujarat', market: 'Soni Bazaar' },
+      'Surat': { lat: 21.1702, lng: 72.8311, state: 'Gujarat', market: 'Mahidharpura' },
+      'Kolkata': { lat: 22.5816, lng: 88.3536, state: 'West Bengal', market: 'Burrabazar' },
+      'Ahmedabad': { lat: 23.0225, lng: 72.5714, state: 'Gujarat', market: 'Manek Chowk' },
+      'Hyderabad': { lat: 17.3616, lng: 78.4747, state: 'Telangana', market: 'Laad Bazaar' },
+      'Chennai': { lat: 13.0919, lng: 80.2785, state: 'Tamil Nadu', market: 'Sowcarpet' },
+      'Thrissur': { lat: 10.5276, lng: 76.2144, state: 'Kerala', market: 'High Road' },
+      'Coimbatore': { lat: 11.0168, lng: 76.9558, state: 'Tamil Nadu', market: 'Big Bazaar St' },
+      'Bengaluru': { lat: 12.9716, lng: 77.5750, state: 'Karnataka', market: 'Chickpet' },
+      'Agra': { lat: 27.1767, lng: 78.0081, state: 'Uttar Pradesh', market: 'Kinari Bazaar' },
+      'Varanasi': { lat: 25.3176, lng: 82.9739, state: 'Uttar Pradesh', market: 'Thatheri Bazaar' },
+      'Indore': { lat: 22.7196, lng: 75.8577, state: 'Madhya Pradesh', market: 'Sarafa Bazaar' },
+      'Pune': { lat: 18.5167, lng: 73.8562, state: 'Maharashtra', market: 'Laxmi Road' },
+      'Amritsar': { lat: 31.6340, lng: 74.8723, state: 'Punjab', market: 'Guru Bazaar' },
+      'Lucknow': { lat: 26.8690, lng: 80.9130, state: 'Uttar Pradesh', market: 'Chowk Sarafa' },
+      'Chandigarh': { lat: 30.7333, lng: 76.7794, state: 'Chandigarh', market: 'Sector 22' },
+      'Ludhiana': { lat: 30.9010, lng: 75.8573, state: 'Punjab', market: 'Chaura Bazaar' },
+      'Kochi': { lat: 9.9312, lng: 76.2673, state: 'Kerala', market: 'Broadway' },
+      'Udaipur': { lat: 24.5854, lng: 73.7125, state: 'Rajasthan', market: 'Bada Bazaar' },
+      'Jodhpur': { lat: 26.2389, lng: 73.0243, state: 'Rajasthan', market: 'Sarafa Bazaar' },
+      'Bikaner': { lat: 28.0229, lng: 73.3119, state: 'Rajasthan', market: 'Kote Gate' },
+      'Ajmer': { lat: 26.4499, lng: 74.6399, state: 'Rajasthan', market: 'Naya Bazaar' },
+      'Vadodara': { lat: 22.3072, lng: 73.1812, state: 'Gujarat', market: 'Mandvi' },
+      'Bhavnagar': { lat: 21.7645, lng: 72.1519, state: 'Gujarat', market: 'Shroff Bazaar' },
+      'Nagpur': { lat: 21.1458, lng: 79.0882, state: 'Maharashtra', market: 'Itwari Sarafa' },
+      'Nashik': { lat: 19.9975, lng: 73.7898, state: 'Maharashtra', market: 'Saraf Bazaar' },
+      'Kolhapur': { lat: 16.7050, lng: 74.2433, state: 'Maharashtra', market: 'Gujari' },
+      'Bhopal': { lat: 23.2599, lng: 77.4126, state: 'Madhya Pradesh', market: 'Sarafa Chowk' },
+      'Gwalior': { lat: 26.2183, lng: 78.1828, state: 'Madhya Pradesh', market: 'Sarafa Bazaar' },
+      'Kanpur': { lat: 26.4499, lng: 80.3319, state: 'Uttar Pradesh', market: 'Birhana Road' },
+      'Noida': { lat: 28.5355, lng: 77.3910, state: 'Uttar Pradesh', market: 'Sector 18' },
+      'Gurugram': { lat: 28.4595, lng: 77.0266, state: 'Haryana', market: 'Galleria Market' },
+      'Patna': { lat: 25.5941, lng: 85.1376, state: 'Bihar', market: 'Bakerganj' },
+      'Bhubaneswar': { lat: 20.2961, lng: 85.8245, state: 'Odisha', market: 'Janpath' },
+      'Guwahati': { lat: 26.1445, lng: 91.7362, state: 'Assam', market: 'Fancy Bazaar' },
+      'Madurai': { lat: 9.9252, lng: 78.1198, state: 'Tamil Nadu', market: 'South Avani Moola' },
+      'Visakhapatnam': { lat: 17.6868, lng: 83.2185, state: 'Andhra Pradesh', market: 'Kurupam Market' }
+    };
+
+    const PIPELINE_STAGES = ['New Lead', 'Cold Called', 'Interested', 'Sample Requested', 'Active Partner'];
+
+    /* =========================================================================
+       2. DEFAULT SAMPLE DATASET (8 INDIAN JEWELLERY PARTNERS)
+       ========================================================================= */
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const tomorrowIso = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const yesterdayIso = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
+    const DEFAULT_CRM_DATA = /*__CRM_DATA_START__*/{
+      updatedAt: "2026-12-23T14:30:00.000Z",
+      labels: [
+        { id: "wholesaler", name: "Wholesaler", color: "#DC2626", locked: true },
+        { id: "retailer", name: "Retailer", color: "#2563EB", locked: true },
+        { id: "karigar", name: "Karigar / Manufacturer", color: "#D97706", locked: false }
+      ],
+      questions: [
+        {
+          id: "q_call_vibe",
+          title: "How were they on the call?",
+          type: "chips",
+          options: ["Warm & Welcoming", "Professional", "Busy / Rushed", "Cold", "No Answer"]
+        },
+        {
+          id: "q_rating",
+          title: "Overall Partner Rating",
+          type: "rating"
+        },
+        {
+          id: "q_moq_margin",
+          title: "MOQ, Catalog & Margin Notes",
+          type: "text"
+        },
+        {
+          id: "q_ringback",
+          title: "Would they like us to ring back?",
+          type: "yesno_reminder"
+        },
+        {
+          id: "q_takeaways",
+          title: "Key Takeaways & Next Steps",
+          type: "textarea"
+        }
+      ],
+      partners: [
+        {
+          id: "p-1",
+          brandName: "Khandelwal Heritage Jewels",
+          contactPerson: "Rajesh Khandelwal",
+          specialty: "Kundan, Meenakari & Polki Sets",
+          notes: "Direct Jaipur wholesale house with 25-pc festive MOQ.",
+          labelId: "wholesaler",
+          website: "https://khandelwalheritage.example.com",
+          instagram: "@khandelwal_johari",
+          mapsUrl: "https://www.google.com/maps/place/Johari+Bazaar,+Jaipur/@26.9196,75.8260,16z",
+          city: "Jaipur",
+          market: "Johari Bazaar",
+          state: "Rajasthan",
+          lat: 26.9196,
+          lng: 75.8260,
+          outreachStage: "Interested",
+          updatedAt: "2026-12-23T10:30:00.000Z",
+          feedback: {
+            q_call_vibe: "Warm & Welcoming",
+            q_rating: 5,
+            q_moq_margin: "25 pcs MOQ · 38% margin on festive chokers",
+            q_ringback: "Yes",
+            q_takeaways: "Requested WhatsApp lookbook PDF before Friday dispatch.",
+            reminder: {
+              date: todayIso,
+              time: "17:00",
+              priority: "High",
+              assignee: "Rishanku",
+              note: "Send Kundan rate sheet & confirm 12-pc sample box",
+              done: false
+            },
+            lastCalled: todayIso,
+            history: [
+              { id: "h-1", date: "Today · 11:15 AM", by: "Rishanku", rating: 5, vibe: "Warm & Welcoming", notes: "Very receptive to bridal choker collaboration." }
+            ]
+          }
+        },
+        {
+          id: "p-2",
+          brandName: "Zaveri Aura Studio",
+          contactPerson: "Meera Shah",
+          specialty: "18k Anti-Tarnish & Minimalist Gold",
+          notes: "Modern Bandra + Zaveri Bazaar retail boutique.",
+          labelId: "retailer",
+          website: "https://zaveriaura.example.com",
+          instagram: "@zaveriaura.mumbai",
+          mapsUrl: "https://www.google.com/maps/place/Zaveri+Bazaar,+Mumbai/@18.9515,72.8322,16z",
+          city: "Mumbai",
+          market: "Zaveri Bazaar",
+          state: "Maharashtra",
+          lat: 18.9515,
+          lng: 72.8322,
+          outreachStage: "Sample Requested",
+          updatedAt: "2026-12-23T09:10:00.000Z",
+          feedback: {
+            q_call_vibe: "Warm & Welcoming",
+            q_rating: 5,
+            q_moq_margin: "15 pcs MOQ · Loves studio product photos included",
+            q_ringback: "Yes",
+            q_takeaways: "Dispatched sample kit; ring back tomorrow to confirm first order.",
+            reminder: {
+              date: tomorrowIso,
+              time: "12:30",
+              priority: "High",
+              assignee: "Aaniya",
+              note: "Follow up on sample box delivery & first order SKUs",
+              done: false
+            },
+            lastCalled: todayIso,
+            history: [
+              { id: "h-2", date: "Today · 10:05 AM", by: "Aaniya", rating: 5, vibe: "Warm & Welcoming", notes: "Loved our 18k PVD hoops and snake chains." }
+            ]
+          }
+        },
+        {
+          id: "p-3",
+          brandName: "Chandni Couture Imitations",
+          contactPerson: "Vikram Malhotra",
+          specialty: "AD / CZ Bridal & Cocktail Sets",
+          notes: "High-volume North India wedding distributor.",
+          labelId: "wholesaler",
+          website: "https://chandnicouture.example.com",
+          instagram: "@chandnicouture_delhi",
+          mapsUrl: "https://www.google.com/maps/place/Chandni+Chowk,+Delhi/@28.6562,77.2300,16z",
+          city: "Delhi",
+          market: "Chandni Chowk",
+          state: "Delhi",
+          lat: 28.6562,
+          lng: 77.2300,
+          outreachStage: "Cold Called",
+          updatedAt: "2026-12-22T16:00:00.000Z",
+          feedback: {
+            q_call_vibe: "Professional",
+            q_rating: 4,
+            q_moq_margin: "Negotiating 100+ pc tier slab",
+            q_ringback: "Yes",
+            q_takeaways: "Share revised AD bridal necklace pricing.",
+            reminder: {
+              date: yesterdayIso,
+              time: "15:00",
+              priority: "Medium",
+              assignee: "Rishanku",
+              note: "Send updated 100-pc AD slab rates",
+              done: false
+            },
+            lastCalled: yesterdayIso,
+            history: []
+          }
+        },
+        {
+          id: "p-4",
+          brandName: "Soni Artisan Foundry",
+          contactPerson: "Harish Soni",
+          specialty: "Brass Casting & 2.5 Micron Gold Plating",
+          notes: "Reliable 12-day turnaround for custom brass molds.",
+          labelId: "karigar",
+          website: "https://sonifoundry.example.com",
+          instagram: "@soni_rajkot_craft",
+          mapsUrl: "",
+          city: "Rajkot",
+          market: "Soni Bazaar",
+          state: "Gujarat",
+          lat: 22.3039,
+          lng: 70.8022,
+          outreachStage: "Active Partner",
+          updatedAt: "2026-12-22T18:00:00.000Z",
+          feedback: {
+            q_call_vibe: "Warm & Welcoming",
+            q_rating: 5,
+            q_moq_margin: "Best plating rate in Rajkot · 25 pcs custom MOQ",
+            q_ringback: "No",
+            q_takeaways: "Active production partner for Q1 launch.",
+            reminder: { date: "", time: "", priority: "Low", assignee: "Rishanku", note: "", done: true },
+            lastCalled: yesterdayIso,
+            history: []
+          }
+        },
+        {
+          id: "p-5",
+          brandName: "Surat Solitaire Craft",
+          contactPerson: "Dinesh Patel",
+          specialty: "AAA Cubic Zirconia & Tennis Bracelets",
+          notes: "Factory-direct stone setting unit.",
+          labelId: "wholesaler",
+          website: "https://suratsolitaire.example.com",
+          instagram: "@suratsolitaire.b2b",
+          mapsUrl: "",
+          city: "Surat",
+          market: "Mahidharpura",
+          state: "Gujarat",
+          lat: 21.1702,
+          lng: 72.8311,
+          outreachStage: "Cold Called",
+          updatedAt: "2026-12-21T12:00:00.000Z",
+          feedback: {
+            q_call_vibe: "Busy / Rushed",
+            q_rating: 3,
+            q_moq_margin: "50 pcs MOQ",
+            q_ringback: "No",
+            q_takeaways: "Asked to WhatsApp catalog after 5 PM.",
+            reminder: { date: "", time: "", priority: "Low", assignee: "Rishanku", note: "", done: false },
+            lastCalled: "2026-12-20",
+            history: []
+          }
+        },
+        {
+          id: "p-6",
+          brandName: "Bengal Filigree House",
+          contactPerson: "Subrata Sen",
+          specialty: "Gold-Plated Filigree & Temple Jewellery",
+          notes: "East India wholesale hub.",
+          labelId: "wholesaler",
+          website: "https://bengalfiligree.example.com",
+          instagram: "@bengalfiligree.kol",
+          mapsUrl: "",
+          city: "Kolkata",
+          market: "Burrabazar",
+          state: "West Bengal",
+          lat: 22.5816,
+          lng: 88.3536,
+          outreachStage: "New Lead",
+          updatedAt: "2026-12-20T10:00:00.000Z",
+          feedback: {
+            q_call_vibe: "",
+            q_rating: 0,
+            q_moq_margin: "",
+            q_ringback: "",
+            q_takeaways: "",
+            reminder: { date: "", time: "", priority: "Medium", assignee: "Aaniya", note: "", done: false },
+            lastCalled: "",
+            history: []
+          }
+        },
+        {
+          id: "p-7",
+          brandName: "Manek Aura Boutique",
+          contactPerson: "Kavita Desai",
+          specialty: "Oxidised Silver & Navratri Statement Pieces",
+          notes: "Strong Instagram retail presence in Gujarat.",
+          labelId: "retailer",
+          website: "https://manekaura.example.com",
+          instagram: "@manekaura.ahm",
+          mapsUrl: "",
+          city: "Ahmedabad",
+          market: "Manek Chowk",
+          state: "Gujarat",
+          lat: 23.0225,
+          lng: 72.5714,
+          outreachStage: "Interested",
+          updatedAt: "2026-12-22T11:00:00.000Z",
+          feedback: {
+            q_call_vibe: "Professional",
+            q_rating: 4,
+            q_moq_margin: "15 pcs per design",
+            q_ringback: "No",
+            q_takeaways: "Reviewing our festive brass lookbook.",
+            reminder: { date: "", time: "", priority: "Low", assignee: "Aaniya", note: "", done: false },
+            lastCalled: "2026-12-21",
+            history: []
+          }
+        },
+        {
+          id: "p-8",
+          brandName: "Nizam Pearls & Bangles",
+          contactPerson: "Farhan Siddiqui",
+          specialty: "Hyderabadi Pearl Chokers & Lac Bangles",
+          notes: "Heritage showroom near Charminar.",
+          labelId: "retailer",
+          website: "https://nizampearls.example.com",
+          instagram: "@nizampearls_hyd",
+          mapsUrl: "",
+          city: "Hyderabad",
+          market: "Laad Bazaar",
+          state: "Telangana",
+          lat: 17.3616,
+          lng: 78.4747,
+          outreachStage: "New Lead",
+          updatedAt: "2026-12-19T11:00:00.000Z",
+          feedback: {
+            q_call_vibe: "",
+            q_rating: 0,
+            q_moq_margin: "",
+            q_ringback: "",
+            q_takeaways: "",
+            reminder: { date: "", time: "", priority: "Medium", assignee: "Rishanku", note: "", done: false },
+            lastCalled: "",
+            history: []
+          }
+        }
+      ],
+      activity: [
+        { id: "a-1", by: "Aaniya", time: "Today · 10:05 AM", text: "Logged 5★ cold call with Zaveri Aura Studio (Mumbai)" },
+        { id: "a-2", by: "Rishanku", time: "Today · 11:15 AM", text: "Scheduled callback for Khandelwal Heritage Jewels (Jaipur)" },
+        { id: "a-3", by: "Rishanku", time: "Yesterday · 6:00 PM", text: "Added Karigar / Manufacturer label & linked Soni Artisan Foundry" }
+      ]
+    }/*__CRM_DATA_END__*/;
+
+    /* =========================================================================
+       3. STATE & STORAGE (ISOLATED KEYS FOR GITHUB PAGES CO-HOSTING)
+       ========================================================================= */
+    const STORAGE_KEY = 'atelier_aurum_crm_v3';
+    const GH_KEY = 'atelier_aurum_crm_gh_v3';
+    const THEME_KEY = 'atelier_aurum_crm_theme_v3';
+    const EDITOR_KEY = 'atelier_aurum_crm_editor_v3';
+
+    let crmData = null;
+    let activeTab = 'data';
+    let activeEditor = localStorage.getItem(EDITOR_KEY) || 'Rishanku';
+    let activeDataLabelFilter = 'All';
+    let activeMapLabelFilter = 'All';
+    let activePipelineFilter = 'All';
+    let currentDrawerPartnerId = null;
+    let confirmCallback = null;
+
+    // Leaflet Map State (100% Keyless Esri ArcGIS Online)
+    let mapInstance = null;
+    let mapMarkers = [];
+    let mapTileLayers = [];
+    let mapStyleMode = 'canvas'; // 'canvas' | 'streets'
+
+    function bootApp() {
+      if (localStorage.getItem(THEME_KEY) === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        crmData = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_CRM_DATA));
+      } catch (_) {
+        crmData = JSON.parse(JSON.stringify(DEFAULT_CRM_DATA));
+      }
+
+      try {
+        const gh = JSON.parse(localStorage.getItem(GH_KEY) || '{}');
+        if (gh.user) document.getElementById('ghUser').value = gh.user;
+        if (gh.repo) document.getElementById('ghRepo').value = gh.repo;
+        if (gh.branch) document.getElementById('ghBranch').value = gh.branch;
+        if (gh.path) document.getElementById('ghPath').value = gh.path;
+        if (gh.token) document.getElementById('ghToken').value = gh.token;
+      } catch (_) {}
+
+      const dl = document.getElementById('indianHubsList');
+      dl.innerHTML = Object.keys(INDIAN_HUBS).sort().map(c => `<option value="${c}">`).join('');
+
+      updateEditorUI();
+      renderAllViews();
+      switchTab('data');
+      fetchRemoteCrmData();
+
+      window.addEventListener('resize', () => positionNavPill(activeTab));
+    }
+
+    async function fetchRemoteCrmData() {
+      if (window.location.protocol === 'file:') return;
+      try {
+        const res = await fetch('./crm-data.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (!remote || !remote.partners) return;
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        if (!localRaw || new Date(remote.updatedAt || 0) > new Date(crmData.updatedAt || 0)) {
+          crmData = remote;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(crmData));
+          renderAllViews();
+          showToast('Loaded latest crm-data.json from GitHub Pages');
+        }
+      } catch (_) {}
+    }
+
+    function persistState(markUnsaved = true) {
+      crmData.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(crmData));
+      } catch (_) {
+        showToast('Local storage limit reached', 'error');
+      }
+      if (markUnsaved) {
+        document.getElementById('unsavedDot').classList.remove('hidden');
+      }
+      updateReminderBadge();
+    }
+
+    function logActivity(text) {
+      const now = new Date();
+      const time = 'Today · ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      crmData.activity = crmData.activity || [];
+      crmData.activity.unshift({ id: 'act-' + Date.now(), by: activeEditor, time, text });
+      if (crmData.activity.length > 30) crmData.activity.length = 30;
+    }
+
+    /* =========================================================================
+       4. NAVIGATION, SLIDING PILL, THEME & EDITOR SWITCHER
+       ========================================================================= */
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('view-' + tab);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('text-alabaster', isActive);
+        btn.classList.toggle('dark:text-obsidian', isActive);
+        btn.classList.toggle('text-taupe', !isActive);
+        btn.classList.toggle('dark:text-obsidian-muted', !isActive);
+      });
+      positionNavPill(tab);
+
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        const isActive = btn.dataset.mtab === tab;
+        btn.classList.toggle('bg-charcoal', isActive);
+        btn.classList.toggle('dark:bg-gold', isActive);
+        btn.classList.toggle('text-alabaster', isActive);
+        btn.classList.toggle('dark:text-obsidian', isActive);
+        btn.classList.toggle('text-taupe', !isActive);
+      });
+
+      if (tab === 'map') {
+        initOrRefreshMap();
+        setTimeout(() => {
+          if (mapInstance) mapInstance.invalidateSize();
+        }, 120);
+      } else if (tab === 'reminders') {
+        renderRemindersView();
+      } else if (tab === 'insights') {
+        renderInsightsView();
+      } else if (tab === 'feedback') {
+        renderFeedbackTable();
+      } else {
+        renderDataTable();
+      }
+    }
+
+    function positionNavPill(tab) {
+      const btn = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
+      const pill = document.getElementById('navPillIndicator');
+      if (!btn || !pill) return;
+      pill.style.width = btn.offsetWidth + 'px';
+      pill.style.transform = `translateX(${btn.offsetLeft - 4}px)`;
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      if (mapInstance) applyMapBasemap();
+      showToast(isDark ? 'Obsidian & Gold theme active' : 'Warm Alabaster theme active');
+    }
+
+    function toggleActiveEditor() {
+      activeEditor = activeEditor === 'Rishanku' ? 'Aaniya' : 'Rishanku';
+      localStorage.setItem(EDITOR_KEY, activeEditor);
+      updateEditorUI();
+      showToast(`Editing as ${activeEditor}`);
+    }
+
+    function updateEditorUI() {
+      document.getElementById('activeEditorLabel').textContent = activeEditor;
+      document.querySelectorAll('.mobile-editor-name').forEach(el => el.textContent = activeEditor);
+      document.getElementById('fbLoggerName').textContent = activeEditor;
+    }
+
+    /* =========================================================================
+       5. HELPERS: LABELS, TICK BADGES, FORMATTING
+       ========================================================================= */
+    function getLabel(labelId) {
+      return crmData.labels.find(l => l.id === labelId) || crmData.labels[0] || { id: 'wholesaler', name: 'Wholesaler', color: '#DC2626' };
+    }
+
+    function formatIndex(i) {
+      return String(i + 1).padStart(3, '0');
+    }
+
+    function renderTickBadge(labelId, extraClass = '') {
+      const lbl = getLabel(labelId);
+      return `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${extraClass}"
+              style="background:${lbl.color}14; border-color:${lbl.color}40; color:${lbl.color};">
+          <span class="w-3.5 h-3.5 rounded-full flex items-center justify-center text-white shrink-0" style="background:${lbl.color};">
+            <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>${escapeHtml(lbl.name)}</span>
+        </span>`;
+    }
+
+    function renderStars(count) {
+      const n = Number(count) || 0;
+      if (!n) return `<span class="text-taupe/60 text-[11px]">Unrated</span>`;
+      let html = '<span class="inline-flex items-center gap-0.5 text-gold">';
+      for (let i = 1; i <= 5; i++) {
+        html += `<span class="${i <= n ? 'opacity-100' : 'opacity-25'}">★</span>`;
+      }
+      return html + '</span>';
+    }
+
+    function normalizeIgHandle(ig) {
+      const clean = (ig || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').replace(/^@/, '');
+      return clean ? '@' + clean : '';
+    }
+
+    function getGoogleMapsHref(p) {
+      if (p.mapsUrl && p.mapsUrl.startsWith('http')) return p.mapsUrl;
+      if (p.lat && p.lng) return `https://www.google.com/maps?q=${p.lat},${p.lng}`;
+      const q = [p.brandName, p.market, p.city].filter(Boolean).join(', ');
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+    }
+
+    /* =========================================================================
+       6. SUB-SECTION 1: DATA TABLE
+       ========================================================================= */
+    function renderDataLabelChips() {
+      const chips = document.getElementById('dataLabelChips');
+      const allActive = activeDataLabelFilter === 'All';
+      let html = `
+        <button onclick="setDataLabelFilter('All')"
+                class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${
+                  allActive ? 'bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian' : 'border border-champagne dark:border-obsidian-border text-taupe hover:border-gold'
+                }">All (${crmData.partners.length})</button>`;
+
+      crmData.labels.forEach(lbl => {
+        const count = crmData.partners.filter(p => p.labelId === lbl.id).length;
+        const active = activeDataLabelFilter === lbl.id;
+        html += `
+          <button onclick="setDataLabelFilter('${lbl.id}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all border"
+                  style="${active
+                    ? `background:${lbl.color}; border-color:${lbl.color}; color:#fff;`
+                    : `background:${lbl.color}10; border-color:${lbl.color}38; color:${lbl.color};`}">
+            <span class="w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0"
+                  style="background:${active ? 'rgba(255,255,255,0.28)' : lbl.color}; color:#fff;">
+              <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>${escapeHtml(lbl.name)} (${count})</span>
+          </button>`;
+      });
+      chips.innerHTML = html;
+    }
+
+    function setDataLabelFilter(id) {
+      activeDataLabelFilter = id;
+      renderDataTable();
+    }
+
+    function renderDataTable() {
+      renderDataLabelChips();
+      const tbody = document.getElementById('dataTableBody');
+      const q = (document.getElementById('dataSearch').value || '').toLowerCase().trim();
+      const stageF = document.getElementById('dataStageFilter').value;
+
+      const items = crmData.partners.map((p, idx) => ({ p, idx })).filter(({ p }) => {
+        const matchLabel = activeDataLabelFilter === 'All' || p.labelId === activeDataLabelFilter;
+        const matchStage = stageF === 'All' || (p.outreachStage || 'New Lead') === stageF;
+        const matchQ = !q ||
+          (p.brandName || '').toLowerCase().includes(q) ||
+          (p.city || '').toLowerCase().includes(q) ||
+          (p.market || '').toLowerCase().includes(q) ||
+          (p.instagram || '').toLowerCase().includes(q) ||
+          (p.specialty || '').toLowerCase().includes(q);
+        return matchLabel && matchStage && matchQ;
+      });
+
+      if (items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-16 text-center text-taupe">
+              <p class="font-serif text-xl mb-2">No partners match your filter</p>
+              <button onclick="addNewPartner()" class="text-xs text-gold underline">+ Add a new partner</button>
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(({ p, idx }, i) => {
+        const ig = normalizeIgHandle(p.instagram);
+        const igUrl = ig ? `https://instagram.com/${ig.slice(1)}` : '';
+        const domain = (p.website || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/.*$/, '');
+        const initials = (p.brandName || 'AA').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
+        return `
+          <tr class="ledger-row stagger-item cursor-pointer" style="animation-delay:${Math.min(i * 35, 280)}ms">
+            <td onclick="openPartnerDrawer('${p.id}', 'data', 'fBrandName')" class="py-4 pl-5 pr-3 font-mono text-xs text-gold font-medium">${formatIndex(idx)}</td>
+            <td onclick="openPartnerDrawer('${p.id}', 'data', 'fBrandName')" class="py-4 px-4">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-gold/10 border border-gold/30 flex items-center justify-center font-serif text-xs font-semibold text-gold shrink-0">${escapeHtml(initials)}</div>
+                <div class="min-w-0">
+                  <p class="font-semibold text-[13px] truncate">${escapeHtml(p.brandName || 'Untitled Brand')}</p>
+                  <p class="text-[11px] text-taupe dark:text-obsidian-muted truncate">${escapeHtml(p.specialty || 'Add specialty...')}</p>
+                </div>
+              </div>
+            </td>
+            <td onclick="openPartnerDrawer('${p.id}', 'data', 'fLabelSection')" class="py-4 px-4 whitespace-nowrap">${renderTickBadge(p.labelId)}</td>
+            <td onclick="openPartnerDrawer('${p.id}', 'data', 'fWebsite')" class="py-4 px-4 whitespace-nowrap">
+              ${p.website
+                ? `<a href="${escapeAttr(p.website)}" target="_blank" rel="noopener" onclick="event.stopPropagation()"
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-champagne dark:border-obsidian-border hover:border-gold text-[11px] transition-colors">
+                    <span class="max-w-[130px] truncate">${escapeHtml(domain)}</span><span class="text-gold">↗</span>
+                  </a>`
+                : `<span class="text-taupe/50 italic">Add website</span>`}
+            </td>
+            <td onclick="openPartnerDrawer('${p.id}', 'data', 'fInstagram')" class="py-4 px-4 whitespace-nowrap">
+              ${ig
+                ? `<a href="${escapeAttr(igUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation()"
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gold/10 text-gold hover:bg-gold hover:text-white text-[11px] font-medium transition-colors">${escapeHtml(ig)}</a>`
+                : `<span class="text-taupe/50 italic">Add @handle</span>`}
+            </td>
+            <td onclick="openPartnerDrawer('${p.id}', 'data', 'fLocationSection')" class="py-4 px-4 whitespace-nowrap">
+              <span class="font-medium">${escapeHtml(p.city || 'Unset')}</span>
+              ${p.market ? `<span class="text-[11px] text-taupe"> · ${escapeHtml(p.market)}</span>` : ''}
+            </td>
+            <td onclick="openPartnerDrawer('${p.id}', 'data', 'fStage')" class="py-4 pl-4 pr-5 text-right whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-medium bg-champagne/55 dark:bg-obsidian-elevated">
+                ${escapeHtml(p.outreachStage || 'New Lead')}
+              </span>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function addNewPartner() {
+      const newP = {
+        id: 'p-' + Date.now(),
+        brandName: 'New Jewellery Partner',
+        contactPerson: '',
+        specialty: '',
+        notes: '',
+        labelId: crmData.labels[0]?.id || 'wholesaler',
+        website: '',
+        instagram: '',
+        mapsUrl: '',
+        city: 'Jaipur',
+        market: 'Johari Bazaar',
+        state: 'Rajasthan',
+        lat: 26.9196,
+        lng: 75.8260,
+        outreachStage: 'New Lead',
+        updatedAt: new Date().toISOString(),
+        feedback: {
+          q_call_vibe: '',
+          q_rating: 0,
+          q_moq_margin: '',
+          q_ringback: '',
+          q_takeaways: '',
+          reminder: { date: '', time: '', priority: 'Medium', assignee: activeEditor, note: '', done: false },
+          lastCalled: '',
+          history: []
+        }
+      };
+      crmData.partners.push(newP);
+      logActivity(`Added new partner "${newP.brandName}"`);
+      persistState();
+      renderAllViews();
+      openPartnerDrawer(newP.id, 'data', 'fBrandName');
+      showToast('New partner row created');
+    }
+
+    /* =========================================================================
+       7. SUB-SECTION 2: KEYLESS FLAT LEAFLET + ESRI ARCGIS ONLINE
+       ========================================================================= */
+    function initOrRefreshMap() {
+      if (!mapInstance && typeof L !== 'undefined') {
+        mapInstance = L.map('leafletMap', {
+          center: [22.5, 79.0],
+          zoom: 5,
+          zoomControl: false
+        });
+        L.control.zoom({ position: 'bottomright' }).addTo(mapInstance);
+        applyMapBasemap();
+      }
+      renderMapLabelFilters();
+      renderMapMarkers();
+    }
+
+    function setMapStyleMode(mode) {
+      mapStyleMode = mode;
+      const isCanvas = mode === 'canvas';
+      const cBtn = document.getElementById('mapStyleCanvasBtn');
+      const sBtn = document.getElementById('mapStyleStreetsBtn');
+      if (cBtn && sBtn) {
+        cBtn.className = `px-2.5 py-1 rounded-full transition-all ${isCanvas ? 'bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian' : 'text-taupe hover:text-charcoal dark:hover:text-obsidian-ink'}`;
+        sBtn.className = `px-2.5 py-1 rounded-full transition-all ${!isCanvas ? 'bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian' : 'text-taupe hover:text-charcoal dark:hover:text-obsidian-ink'}`;
+      }
+      applyMapBasemap();
+    }
+
+    function applyMapBasemap() {
+      if (!mapInstance || typeof L === 'undefined') return;
+      mapTileLayers.forEach(layer => mapInstance.removeLayer(layer));
+      mapTileLayers = [];
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const esriAttr = 'Tiles &copy; Esri';
+
+      if (mapStyleMode === 'streets') {
+        const streets = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+          { attribution: esriAttr, maxZoom: 18 }
+        ).addTo(mapInstance);
+        mapTileLayers.push(streets);
+      } else if (isDark) {
+        const darkBase = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+          { attribution: esriAttr, maxZoom: 16 }
+        ).addTo(mapInstance);
+        const darkRef = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+          { attribution: esriAttr, maxZoom: 16 }
+        ).addTo(mapInstance);
+        mapTileLayers.push(darkBase, darkRef);
+      } else {
+        const lightBase = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+          { attribution: esriAttr, maxZoom: 16 }
+        ).addTo(mapInstance);
+        const lightRef = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+          { attribution: esriAttr, maxZoom: 16 }
+        ).addTo(mapInstance);
+        mapTileLayers.push(lightBase, lightRef);
+      }
+    }
+
+    function renderMapLabelFilters() {
+      const box = document.getElementById('mapLabelFilters');
+      let html = `
+        <button onclick="setMapLabelFilter('All')"
+                class="px-2.5 py-1 rounded-full text-[11px] font-medium transition-all ${
+                  activeMapLabelFilter === 'All' ? 'bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian' : 'border border-champagne dark:border-obsidian-border text-taupe'
+                }">All</button>`;
+      crmData.labels.forEach(lbl => {
+        const count = crmData.partners.filter(p => p.labelId === lbl.id && p.lat && p.lng).length;
+        const active = activeMapLabelFilter === lbl.id;
+        html += `
+          <button onclick="setMapLabelFilter('${lbl.id}')"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-all"
+                  style="${active
+                    ? `background:${lbl.color}; border-color:${lbl.color}; color:#fff;`
+                    : `background:${lbl.color}14; border-color:${lbl.color}40; color:${lbl.color};`}">
+            <span>✓</span> ${escapeHtml(lbl.name)} (${count})
+          </button>`;
+      });
+      box.innerHTML = html;
+    }
+
+    function setMapLabelFilter(id) {
+      activeMapLabelFilter = id;
+      renderMapLabelFilters();
+      renderMapMarkers();
+    }
+
+    function renderMapMarkers() {
+      if (!mapInstance) return;
+      mapMarkers.forEach(m => mapInstance.removeLayer(m));
+      mapMarkers = [];
+
+      const q = (document.getElementById('mapSearch')?.value || '').toLowerCase().trim();
+      let visibleCount = 0;
+
+      crmData.partners.forEach((p, idx) => {
+        if (!p.lat || !p.lng) return;
+        if (activeMapLabelFilter !== 'All' && p.labelId !== activeMapLabelFilter) return;
+        if (q && !(p.brandName || '').toLowerCase().includes(q) && !(p.city || '').toLowerCase().includes(q)) return;
+
+        visibleCount++;
+        const lbl = getLabel(p.labelId);
+        const stars = p.feedback?.q_rating ? '★'.repeat(p.feedback.q_rating) : 'Unrated';
+
+        const iconHtml = `
+          <div class="custom-pin-wrap ${currentDrawerPartnerId === p.id ? 'active-pin' : ''}">
+            <div class="pin-pulse" style="background:${lbl.color};"></div>
+            <div class="pin-core" style="background:${lbl.color};">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>`;
+
+        const icon = L.divIcon({ html: iconHtml, className: '', iconSize: [34, 34], iconAnchor: [17, 17] });
+        const marker = L.marker([Number(p.lat), Number(p.lng)], { icon }).addTo(mapInstance);
+
+        marker.bindTooltip(`
+          <div class="space-y-0.5 min-w-[155px]">
+            <div class="flex items-center justify-between gap-2 text-[10px]">
+              <span class="font-mono text-gold">#${formatIndex(idx)}</span>
+              <span style="color:${lbl.color}; font-weight:600;">✓ ${escapeHtml(lbl.name)}</span>
+            </div>
+            <div class="font-semibold text-xs">${escapeHtml(p.brandName)}</div>
+            <div class="text-[10px] opacity-80">${escapeHtml(p.city || '')}${p.market ? ' · ' + escapeHtml(p.market) : ''}</div>
+            <div class="text-[10px] text-gold">${stars}</div>
+          </div>`, { direction: 'top', offset: [0, -14], className: 'lux-tooltip' });
+
+        marker.on('click', () => {
+          mapInstance.flyTo([Number(p.lat), Number(p.lng)], Math.max(mapInstance.getZoom(), 12), { duration: 0.9 });
+          openPartnerDrawer(p.id, 'data');
+        });
+        mapMarkers.push(marker);
+      });
+
+      const pill = document.getElementById('mapStatsPill');
+      if (pill) pill.textContent = `${visibleCount} Pin${visibleCount === 1 ? '' : 's'} Visible`;
+    }
+
+    function flyToHub(name, lat, lng, zoom) {
+      if (!mapInstance) return;
+      mapInstance.flyTo([lat, lng], zoom, { duration: 1.0 });
+      showToast(`Flying to ${name}`);
+    }
+
+    function fitAllMapPins() {
+      if (!mapInstance || mapMarkers.length === 0) return;
+      const group = L.featureGroup(mapMarkers);
+      mapInstance.fitBounds(group.getBounds().pad(0.18), { animate: true, duration: 0.9 });
+    }
+
+    /* =========================================================================
+       8. SUB-SECTION 3: FEEDBACK TABLE & MODULAR QUESTION TILES
+       ========================================================================= */
+    function renderFeedbackTable() {
+      const tbody = document.getElementById('feedbackTableBody');
+      const q = (document.getElementById('feedbackSearch').value || '').toLowerCase().trim();
+
+      const list = crmData.partners.map((p, idx) => ({ p, idx })).filter(({ p }) => {
+        return !q ||
+          (p.brandName || '').toLowerCase().includes(q) ||
+          (p.city || '').toLowerCase().includes(q) ||
+          (p.feedback?.q_takeaways || '').toLowerCase().includes(q);
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-14 text-center text-taupe">No partners found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(({ p, idx }, i) => {
+        const fb = p.feedback || {};
+        const rem = fb.reminder || {};
+        const cbText = fb.q_ringback === 'Yes'
+          ? (rem.date ? `Ring Back: Yes (${rem.date})` : 'Ring Back: Yes')
+          : (fb.q_ringback === 'No' ? 'Ring Back: No' : 'Not logged');
+
+        return `
+          <tr onclick="openPartnerDrawer('${p.id}', 'feedback')" class="ledger-row stagger-item cursor-pointer" style="animation-delay:${Math.min(i * 35, 280)}ms">
+            <td class="py-4 pl-5 pr-3 font-mono text-xs text-gold font-medium">${formatIndex(idx)}</td>
+            <td class="py-4 px-4 font-semibold text-[13px]">${escapeHtml(p.brandName)}</td>
+            <td class="py-4 px-4 whitespace-nowrap">${renderTickBadge(p.labelId)}</td>
+            <td class="py-4 px-4 whitespace-nowrap">${escapeHtml(p.city || '—')}</td>
+            <td class="py-4 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-champagne/55 dark:bg-obsidian-elevated">
+                ${escapeHtml(fb.q_call_vibe || 'Not called')}
+              </span>
+            </td>
+            <td class="py-4 px-4 whitespace-nowrap">${renderStars(fb.q_rating)}</td>
+            <td class="py-4 px-4 whitespace-nowrap">
+              <span class="${fb.q_ringback === 'Yes' && !rem.done ? 'px-2.5 py-1 rounded-full bg-gold/15 text-gold font-medium text-[11px]' : 'text-taupe text-[11px]'}">
+                ${escapeHtml(cbText)}
+              </span>
+            </td>
+            <td class="py-4 pl-4 pr-5 text-right whitespace-nowrap text-taupe">${escapeHtml(fb.lastCalled || '—')}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderFeedbackQuestionsInDrawer(p) {
+      const box = document.getElementById('feedbackQuestionsContainer');
+      const fb = p.feedback = p.feedback || {};
+      fb.reminder = fb.reminder || { date: '', time: '', priority: 'Medium', assignee: activeEditor, note: '', done: false };
+
+      box.innerHTML = crmData.questions.map(q => {
+        const val = fb[q.id] ?? '';
+
+        if (q.type === 'chips') {
+          return `
+            <div class="lux-card rounded-2xl p-4 space-y-2.5">
+              <label class="block text-xs font-semibold">${escapeHtml(q.title)}</label>
+              <div class="flex flex-wrap gap-1.5">
+                ${(q.options || []).map(opt => {
+                  const active = val === opt;
+                  return `
+                    <button type="button" onclick="setFeedbackAnswer('${q.id}', '${escapeAttr(opt)}')"
+                            class="px-3 py-1.5 rounded-full text-[11px] font-medium transition-all border ${
+                              active
+                                ? 'bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian border-transparent tick-pop'
+                                : 'border-champagne dark:border-obsidian-border text-taupe hover:border-gold'
+                            }">${escapeHtml(opt)}</button>`;
+                }).join('')}
+              </div>
+            </div>`;
+        }
+
+        if (q.type === 'rating') {
+          const cur = Number(val) || 0;
+          return `
+            <div class="lux-card rounded-2xl p-4 flex items-center justify-between gap-3">
+              <label class="text-xs font-semibold">${escapeHtml(q.title)}</label>
+              <div class="flex items-center gap-1 text-2xl">
+                ${[1, 2, 3, 4, 5].map(n => `
+                  <button type="button" onclick="setFeedbackAnswer('${q.id}', ${n})"
+                          class="transition-transform hover:scale-125 ${n <= cur ? 'text-gold' : 'text-champagne dark:text-obsidian-border'}">★</button>
+                `).join('')}
+              </div>
+            </div>`;
+        }
+
+        if (q.type === 'yesno') {
+          return `
+            <div class="lux-card rounded-2xl p-4 flex items-center justify-between gap-3">
+              <label class="text-xs font-semibold">${escapeHtml(q.title)}</label>
+              <div class="flex gap-1.5">
+                ${['Yes', 'No'].map(opt => `
+                  <button type="button" onclick="setFeedbackAnswer('${q.id}', '${opt}')"
+                          class="px-3.5 py-1 rounded-full text-xs font-medium border transition-all ${
+                            val === opt ? 'bg-gold text-white border-gold tick-pop' : 'border-champagne dark:border-obsidian-border text-taupe hover:border-gold'
+                          }">${opt}</button>`).join('')}
+              </div>
+            </div>`;
+        }
+
+        if (q.type === 'yesno_reminder') {
+          const isYes = val === 'Yes';
+          const rem = fb.reminder;
+          return `
+            <div class="lux-card rounded-2xl p-4">
+              <div class="flex items-center justify-between gap-3">
+                <label class="text-xs font-semibold">${escapeHtml(q.title)}</label>
+                <div class="flex gap-1.5">
+                  ${['Yes', 'No'].map(opt => `
+                    <button type="button" onclick="setFeedbackAnswer('${q.id}', '${opt}')"
+                            class="px-4 py-1 rounded-full text-xs font-medium border transition-all ${
+                              val === opt ? 'bg-gold text-white border-gold tick-pop' : 'border-champagne dark:border-obsidian-border text-taupe hover:border-gold'
+                            }">${opt}</button>`).join('')}
+                </div>
+              </div>
+
+              <!-- Smoothly Expanding Conditional Callback Reminder Card -->
+              <div class="expandable-panel ${isYes ? 'expanded' : ''}">
+                <div class="expandable-inner">
+                  <div class="rounded-xl bg-gold/10 border border-gold/30 p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] uppercase tracking-widest text-gold font-bold">🔔 Callback Reminder</span>
+                      <span class="text-[10px] text-taupe">Auto-adds to Reminders tab</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label class="block text-[10px] text-taupe mb-1">Date</label>
+                        <input type="date" value="${escapeAttr(rem.date || todayIso)}" onchange="updatePartnerReminder('date', this.value)"
+                               class="w-full px-2.5 py-1.5 rounded-lg border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian text-xs focus:outline-none focus:border-gold" />
+                      </div>
+                      <div>
+                        <label class="block text-[10px] text-taupe mb-1">Time</label>
+                        <input type="time" value="${escapeAttr(rem.time || '15:00')}" onchange="updatePartnerReminder('time', this.value)"
+                               class="w-full px-2.5 py-1.5 rounded-lg border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian text-xs focus:outline-none focus:border-gold" />
+                      </div>
+                      <div>
+                        <label class="block text-[10px] text-taupe mb-1">Priority</label>
+                        <select onchange="updatePartnerReminder('priority', this.value)"
+                                class="w-full px-2.5 py-1.5 rounded-lg border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian text-xs">
+                          ${['High', 'Medium', 'Low'].map(pr => `<option value="${pr}" ${rem.priority === pr ? 'selected' : ''}>${pr}</option>`).join('')}
+                        </select>
+                      </div>
+                      <div>
+                        <label class="block text-[10px] text-taupe mb-1">Assigned To</label>
+                        <select onchange="updatePartnerReminder('assignee', this.value)"
+                                class="w-full px-2.5 py-1.5 rounded-lg border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian text-xs">
+                          ${['Rishanku', 'Aaniya'].map(co => `<option value="${co}" ${(rem.assignee || activeEditor) === co ? 'selected' : ''}>${co}</option>`).join('')}
+                        </select>
+                      </div>
+                    </div>
+                    <input type="text" value="${escapeAttr(rem.note || '')}" placeholder="Reminder note (e.g. Send revised bridal rate card)..."
+                           oninput="updatePartnerReminder('note', this.value)"
+                           class="w-full px-3 py-1.5 rounded-lg border border-champagne dark:border-obsidian-border bg-white dark:bg-obsidian text-xs focus:outline-none focus:border-gold" />
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        if (q.type === 'text') {
+          return `
+            <div class="lux-card rounded-2xl p-4 space-y-2">
+              <label class="block text-xs font-semibold">${escapeHtml(q.title)}</label>
+              <input type="text" value="${escapeAttr(val)}" placeholder="Type response..."
+                     oninput="setFeedbackAnswer('${q.id}', this.value, false)"
+                     class="w-full px-3 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-alabaster/60 dark:bg-obsidian text-xs focus:outline-none focus:border-gold" />
+            </div>`;
+        }
+
+        return `
+          <div class="lux-card rounded-2xl p-4 space-y-2">
+            <label class="block text-xs font-semibold">${escapeHtml(q.title)}</label>
+            <textarea rows="3" placeholder="Add call takeaways..."
+                      oninput="setFeedbackAnswer('${q.id}', this.value, false)"
+                      class="w-full px-3 py-2 rounded-xl border border-champagne dark:border-obsidian-border bg-alabaster/60 dark:bg-obsidian text-xs focus:outline-none focus:border-gold">${escapeHtml(val)}</textarea>
+          </div>`;
+      }).join('');
+    }
+
+    function setFeedbackAnswer(qId, val, rerender = true) {
+      const p = getCurrentDrawerPartner();
+      if (!p) return;
+      p.feedback = p.feedback || {};
+      p.feedback[qId] = val;
+      if (qId === 'q_ringback' && val === 'Yes') {
+        p.feedback.reminder = p.feedback.reminder || {};
+        if (!p.feedback.reminder.date) p.feedback.reminder.date = todayIso;
+        if (!p.feedback.reminder.time) p.feedback.reminder.time = '15:00';
+        if (!p.feedback.reminder.assignee) p.feedback.reminder.assignee = activeEditor;
+        p.feedback.reminder.done = false;
+      }
+      p.updatedAt = new Date().toISOString();
+      persistState();
+      if (rerender) renderFeedbackQuestionsInDrawer(p);
+      renderFeedbackTable();
+    }
+
+    function updatePartnerReminder(key, val) {
+      const p = getCurrentDrawerPartner();
+      if (!p) return;
+      p.feedback = p.feedback || {};
+      p.feedback.reminder = p.feedback.reminder || {};
+      p.feedback.reminder[key] = val;
+      p.feedback.reminder.done = false;
+      persistState();
+      renderFeedbackTable();
+    }
+
+    function saveColdCallEntry() {
+      const p = getCurrentDrawerPartner();
+      if (!p) return;
+      const now = new Date();
+      p.feedback = p.feedback || {};
+      p.feedback.lastCalled = now.toISOString().slice(0, 10);
+      p.feedback.history = p.feedback.history || [];
+
+      const entry = {
+        id: 'h-' + Date.now(),
+        date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        by: activeEditor,
+        rating: p.feedback.q_rating || 0,
+        vibe: p.feedback.q_call_vibe || 'Call Logged',
+        notes: p.feedback.q_takeaways || p.feedback.q_moq_margin || 'Cold-call feedback recorded.'
+      };
+      p.feedback.history.unshift(entry);
+      if (p.outreachStage === 'New Lead') p.outreachStage = 'Cold Called';
+      logActivity(`Logged cold call with ${p.brandName} (${entry.rating ? entry.rating + '★' : 'Unrated'})`);
+      persistState();
+      renderPartnerCallHistory(p);
+      renderAllViews();
+      showToast('Call logged & synced');
+    }
+
+    function renderPartnerCallHistory(p) {
+      const list = document.getElementById('partnerCallHistoryList');
+      const hist = p.feedback?.history || [];
+      if (hist.length === 0) {
+        list.innerHTML = `<p class="text-xs text-taupe italic">No call logs recorded yet.</p>`;
+        return;
+      }
+      list.innerHTML = hist.map(h => `
+        <div class="lux-card rounded-xl p-3.5 space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-semibold text-gold">${escapeHtml(h.by)} · ${escapeHtml(h.date)}</span>
+            <span>${renderStars(h.rating)}</span>
+          </div>
+          <p class="text-[11px] font-medium">${escapeHtml(h.vibe)}</p>
+          <p class="text-xs text-taupe dark:text-obsidian-muted">${escapeHtml(h.notes)}</p>
+        </div>`).join('');
+    }
+
+    /* =========================================================================
+       9. UNIFIED SIDE DRAWER & DUAL LOCATION PARSER
+       ========================================================================= */
+    function getCurrentDrawerPartner() {
+      return crmData.partners.find(p => p.id === currentDrawerPartnerId);
+    }
+
+    function openPartnerDrawer(partnerId, mode = 'data', focusFieldId = null) {
+      currentDrawerPartnerId = partnerId;
+      const p = getCurrentDrawerPartner();
+      if (!p) return;
+
+      const idx = crmData.partners.findIndex(x => x.id === partnerId);
+      document.getElementById('drawerIndexBadge').textContent = '#' + formatIndex(idx);
+      document.getElementById('drawerBrandHeading').textContent = p.brandName || 'Untitled Brand';
+      document.getElementById('drawerLabelBadge').innerHTML = renderTickBadge(p.labelId);
+
+      document.getElementById('fBrandName').value = p.brandName || '';
+      document.getElementById('fStage').value = p.outreachStage || 'New Lead';
+      document.getElementById('fSpecialty').value = p.specialty || '';
+      document.getElementById('fWebsite').value = p.website || '';
+      document.getElementById('fInstagram').value = p.instagram || '';
+      document.getElementById('fMapsUrl').value = p.mapsUrl || '';
+      document.getElementById('fCity').value = p.city || '';
+      document.getElementById('fMarket').value = p.market || '';
+      document.getElementById('fState').value = p.state || '';
+      document.getElementById('fLat').value = p.lat || '';
+      document.getElementById('fLng').value = p.lng || '';
+      document.getElementById('fContact').value = p.contactPerson || '';
+      document.getElementById('fNotes').value = p.notes || '';
+
+      renderDrawerLabelSelector(p.labelId);
+      updateCoordPreview(p);
+      setLocationInputMode(p.mapsUrl ? 'link' : 'manual');
+      renderFeedbackQuestionsInDrawer(p);
+      renderPartnerCallHistory(p);
+      setDrawerMode(mode);
+
+      document.getElementById('partnerDrawerBackdrop').classList.add('open');
+
+      if (focusFieldId && mode === 'data') {
+        setTimeout(() => {
+          const el = document.getElementById(focusFieldId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('field-highlight');
+            if (el.tagName === 'INPUT' || el.tagName === 'SELECT') el.focus();
+            setTimeout(() => el.classList.remove('field-highlight'), 1100);
+          }
+        }, 260);
+      }
+    }
+
+    function closePartnerDrawer() {
+      document.getElementById('partnerDrawerBackdrop').classList.remove('open');
+      currentDrawerPartnerId = null;
+      if (activeTab === 'map') renderMapMarkers();
+    }
+
+    function setDrawerMode(mode) {
+      const isData = mode === 'data';
+      document.getElementById('drawerDataBody').classList.toggle('hidden', !isData);
+      document.getElementById('drawerFeedbackBody').classList.toggle('hidden', isData);
+      document.getElementById('drawerModeDataBtn').className = `flex-1 py-1.5 rounded-full transition-all ${isData ? 'bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian shadow-xs' : 'text-taupe'}`;
+      document.getElementById('drawerModeFeedbackBtn').className = `flex-1 py-1.5 rounded-full transition-all ${!isData ? 'bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian shadow-xs' : 'text-taupe'}`;
+    }
+
+    function renderDrawerLabelSelector(activeId) {
+      const box = document.getElementById('drawerLabelSelector');
+      box.innerHTML = crmData.labels.map(lbl => {
+        const active = lbl.id === activeId;
+        return `
+          <button type="button" onclick="selectPartnerLabel('${lbl.id}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${active ? 'tick-pop shadow-sm' : 'opacity-70 hover:opacity-100'}"
+                  style="${active
+                    ? `background:${lbl.color}; border-color:${lbl.color}; color:#fff;`
+                    : `background:${lbl.color}12; border-color:${lbl.color}40; color:${lbl.color};`}">
+            <span class="w-3.5 h-3.5 rounded-full flex items-center justify-center" style="background:${active ? 'rgba(255,255,255,0.28)' : lbl.color}; color:#fff;">
+              <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span>${escapeHtml(lbl.name)}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function selectPartnerLabel(labelId) {
+      const p = getCurrentDrawerPartner();
+      if (!p) return;
+      p.labelId = labelId;
+      p.updatedAt = new Date().toISOString();
+      document.getElementById('drawerLabelBadge').innerHTML = renderTickBadge(labelId, 'tick-pop');
+      renderDrawerLabelSelector(labelId);
+      persistState();
+      renderAllViews();
+    }
+
+    function liveUpdateField(field, val) {
+      const p = getCurrentDrawerPartner();
+      if (!p) return;
+      p[field] = val;
+      p.updatedAt = new Date().toISOString();
+      if (field === 'brandName') {
+        document.getElementById('drawerBrandHeading').textContent = val || 'Untitled Brand';
+      }
+      persistState();
+      renderDataTable();
+      renderFeedbackTable();
+      if (activeTab === 'map') renderMapMarkers();
+    }
+
+    function setLocationInputMode(mode) {
+      const isLink = mode === 'link';
+      document.getElementById('locModeLink').classList.toggle('hidden', !isLink);
+      document.getElementById('locModeManual').classList.toggle('hidden', isLink);
+      document.getElementById('locTabLink').className = `px-2.5 py-1 rounded-full font-medium transition-all ${isLink ? 'bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian' : 'text-taupe'}`;
+      document.getElementById('locTabManual').className = `px-2.5 py-1 rounded-full font-medium transition-all ${!isLink ? 'bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian' : 'text-taupe'}`;
+    }
+
+    function parseGoogleMapsLink() {
+      const p = getCurrentDrawerPartner();
+      if (!p) return;
+      const url = (document.getElementById('fMapsUrl').value || '').trim();
+      const fb = document.getElementById('mapsParseFeedback');
+      if (!url) { fb.textContent = 'Paste a Google Maps link first.'; return; }
+
+      let lat = null, lng = null;
+      const dMatch = url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+      const atMatch = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      const qMatch = url.match(/[?&](?:q|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/);
+
+      if (dMatch) { lat = parseFloat(dMatch[1]); lng = parseFloat(dMatch[2]); }
+      else if (atMatch) { lat = parseFloat(atMatch[1]); lng = parseFloat(atMatch[2]); }
+      else if (qMatch) { lat = parseFloat(qMatch[1]); lng = parseFloat(qMatch[2]); }
+
+      const placeMatch = url.match(/\/place\/([^/]+)/);
+      if (placeMatch) {
+        const decoded = decodeURIComponent(placeMatch[1].replace(/\+/g, ' '));
+        for (const hub of Object.keys(INDIAN_HUBS)) {
+          if (decoded.toLowerCase().includes(hub.toLowerCase())) {
+            p.city = hub;
+            p.state = INDIAN_HUBS[hub].state;
+            if (!p.market) p.market = INDIAN_HUBS[hub].market;
+            document.getElementById('fCity').value = p.city;
+            document.getElementById('fState').value = p.state;
+            document.getElementById('fMarket').value = p.market;
+            if (!lat) { lat = INDIAN_HUBS[hub].lat; lng = INDIAN_HUBS[hub].lng; }
+            break;
+          }
+        }
+      }
+
+      if (lat && lng) {
+        p.lat = Number(lat.toFixed(5));
+        p.lng = Number(lng.toFixed(5));
+        document.getElementById('fLat').value = p.lat;
+        document.getElementById('fLng').value = p.lng;
+        updateCoordPreview(p);
+        persistState();
+        renderAllViews();
+        fb.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-medium">✓ Pin extracted: ${p.lat}, ${p.lng}</span>`;
+        showToast('Coordinates extracted from Google Maps link');
+      } else {
+        fb.textContent = 'Short links hide coordinates—switch to Manual Location & select the city hub.';
+        showToast('Use Manual Location for short links', 'error');
+      }
+    }
+
+    function handleManualCityChange(val) {
+      const p = getCurrentDrawerPartner();
+      if (!p) return;
+      p.city = val.trim();
+      const key = Object.keys(INDIAN_HUBS).find(k => k.toLowerCase() === p.city.toLowerCase());
+      if (key) {
+        const info = INDIAN_HUBS[key];
+        const jitter = () => (Math.random() - 0.5) * 0.01;
+        p.lat = Number((info.lat + jitter()).toFixed(5));
+        p.lng = Number((info.lng + jitter()).toFixed(5));
+        p.state = info.state;
+        if (!p.market) p.market = info.market;
+        document.getElementById('fState').value = p.state;
+        document.getElementById('fMarket').value = p.market;
+        document.getElementById('fLat').value = p.lat;
+        document.getElementById('fLng').value = p.lng;
+        updateCoordPreview(p);
+        showToast(`Pinned to ${key} (${info.market})`);
+      }
+      persistState();
+      renderAllViews();
+    }
+
+    function liveUpdateCoord(axis, val) {
+      const p = getCurrentDrawerPartner();
+      if (!p) return;
+      p[axis] = val ? parseFloat(val) : null;
+      updateCoordPreview(p);
+      persistState();
+      if (activeTab === 'map') renderMapMarkers();
+    }
+
+    function updateCoordPreview(p) {
+      document.getElementById('drawerCoordPreview').textContent =
+        p.lat && p.lng ? `Pin: ${Number(p.lat).toFixed(4)}, ${Number(p.lng).toFixed(4)}` : 'Pin: Not set';
+    }
+
+    function openCurrentWebsite() {
+      const p = getCurrentDrawerPartner();
+      if (p?.website) window.open(p.website.startsWith('http') ? p.website : 'https://' + p.website, '_blank', 'noopener');
+    }
+    function openCurrentInstagram() {
+      const p = getCurrentDrawerPartner();
+      const ig = normalizeIgHandle(p?.instagram);
+      if (ig) window.open('https://instagram.com/' + ig.slice(1), '_blank', 'noopener');
+    }
+    function openCurrentGoogleMaps() {
+      const p = getCurrentDrawerPartner();
+      if (p) window.open(getGoogleMapsHref(p), '_blank', 'noopener');
+    }
+
+    function locateCurrentPartnerOnMap() {
+      const p = getCurrentDrawerPartner();
+      if (!p || !p.lat || !p.lng) {
+        showToast('Set a city or coordinates first', 'error');
+        return;
+      }
+      const id = p.id, lat = Number(p.lat), lng = Number(p.lng);
+      closePartnerDrawer();
+      switchTab('map');
+      setTimeout(() => {
+        if (mapInstance) mapInstance.flyTo([lat, lng], 13, { duration: 1.0 });
+        openPartnerDrawer(id, 'data');
+      }, 220);
+    }
+
+    function duplicateCurrentPartner() {
+      const p = getCurrentDrawerPartner();
+      if (!p) return;
+      const copy = JSON.parse(JSON.stringify(p));
+      copy.id = 'p-' + Date.now();
+      copy.brandName = (p.brandName || 'Partner') + ' (Copy)';
+      copy.updatedAt = new Date().toISOString();
+      crmData.partners.push(copy);
+      logActivity(`Duplicated partner "${p.brandName}"`);
+      persistState();
+      renderAllViews();
+      openPartnerDrawer(copy.id, 'data', 'fBrandName');
+      showToast('Partner duplicated');
+    }
+
+    function deleteCurrentPartner() {
+      const p = getCurrentDrawerPartner();
+      if (!p) return;
+      openConfirm('Delete Partner', `Remove "${p.brandName}" permanently?`, () => {
+        crmData.partners = crmData.partners.filter(x => x.id !== p.id);
+        logActivity(`Deleted partner "${p.brandName}"`);
+        persistState();
+        closePartnerDrawer();
+        renderAllViews();
+        showToast('Partner deleted');
+      });
+    }
+
+    /* =========================================================================
+       10. CUSTOM LABEL CREATOR & MANAGER
+       ========================================================================= */
+    function openLabelModal() {
+      document.getElementById('newLabelName').value = '';
+      renderExistingLabelsList();
+      document.getElementById('labelModalBackdrop').classList.add('open');
+    }
+    function closeLabelModal() {
+      document.getElementById('labelModalBackdrop').classList.remove('open');
+    }
+    function pickLabelColor(hex) {
+      document.getElementById('newLabelColor').value = hex;
+    }
+    function renderExistingLabelsList() {
+      const box = document.getElementById('existingLabelsList');
+      box.innerHTML = crmData.labels.map(lbl => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white dark:bg-obsidian-card border border-champagne dark:border-obsidian-border">
+          ${renderTickBadge(lbl.id)}
+          ${lbl.locked
+            ? `<span class="text-[10px] text-taupe uppercase">Core</span>`
+            : `<button onclick="deleteCustomLabel('${lbl.id}')" class="text-[11px] text-red-600 hover:underline">Delete</button>`}
+        </div>`).join('');
+    }
+    function createCustomLabel() {
+      const name = document.getElementById('newLabelName').value.trim();
+      const color = document.getElementById('newLabelColor').value || '#059669';
+      if (!name) { showToast('Enter a label name', 'error'); return; }
+      const id = 'lbl-' + Date.now();
+      crmData.labels.push({ id, name, color, locked: false });
+      logActivity(`Created label "${name}"`);
+      persistState();
+      document.getElementById('newLabelName').value = '';
+      renderExistingLabelsList();
+      renderAllViews();
+      if (currentDrawerPartnerId) renderDrawerLabelSelector(getCurrentDrawerPartner()?.labelId);
+      showToast(`Label "${name}" added`);
+    }
+    function deleteCustomLabel(id) {
+      crmData.labels = crmData.labels.filter(l => l.id !== id);
+      crmData.partners.forEach(p => { if (p.labelId === id) p.labelId = 'wholesaler'; });
+      persistState();
+      renderExistingLabelsList();
+      renderAllViews();
+      if (currentDrawerPartnerId) renderDrawerLabelSelector(getCurrentDrawerPartner()?.labelId);
+      showToast('Custom label removed');
+    }
+
+    /* =========================================================================
+       11. CUSTOMIZE QUESTIONS STUDIO
+       ========================================================================= */
+    function openQuestionStudio() {
+      renderQuestionStudioList();
+      document.getElementById('questionStudioBackdrop').classList.add('open');
+    }
+    function closeQuestionStudio() {
+      document.getElementById('questionStudioBackdrop').classList.remove('open');
+    }
+    function renderQuestionStudioList() {
+      const list = document.getElementById('questionStudioList');
+      list.innerHTML = crmData.questions.map((q, idx) => `
+        <div class="lux-card rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-gold">Q${idx + 1} · ${q.type}</span>
+            <div class="flex items-center gap-1">
+              <button onclick="moveQuestion(${idx}, -1)" class="px-2 py-0.5 rounded-lg border border-champagne dark:border-obsidian-border text-xs hover:border-gold">↑</button>
+              <button onclick="moveQuestion(${idx}, 1)" class="px-2 py-0.5 rounded-lg border border-champagne dark:border-obsidian-border text-xs hover:border-gold">↓</button>
+              ${q.type !== 'yesno_reminder'
+                ? `<button onclick="deleteQuestion(${idx})" class="px-2 py-0.5 rounded-lg text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30">Delete</button>`
+                : `<span class="text-[10px] text-taupe px-1.5">Reminder Tile</span>`}
+            </div>
+          </div>
+          <input type="text" value="${escapeAttr(q.title)}" oninput="updateQuestionField(${idx}, 'title', this.value)"
+                 class="w-full px-3 py-1.5 rounded-xl border border-champagne dark:border-obsidian-border bg-alabaster/60 dark:bg-obsidian text-xs font-medium focus:outline-none focus:border-gold" />
+          ${q.type === 'chips' ? `
+            <input type="text" value="${escapeAttr((q.options || []).join(', '))}" placeholder="Comma-separated choices"
+                   onchange="updateQuestionOptions(${idx}, this.value)"
+                   class="w-full px-3 py-1.5 rounded-xl border border-champagne dark:border-obsidian-border bg-alabaster/60 dark:bg-obsidian text-[11px] text-taupe focus:outline-none focus:border-gold" />` : ''}
+        </div>`).join('');
+    }
+    function updateQuestionField(idx, key, val) {
+      crmData.questions[idx][key] = val;
+      persistState();
+      if (currentDrawerPartnerId) renderFeedbackQuestionsInDrawer(getCurrentDrawerPartner());
+    }
+    function updateQuestionOptions(idx, csv) {
+      crmData.questions[idx].options = csv.split(',').map(s => s.trim()).filter(Boolean);
+      persistState();
+      if (currentDrawerPartnerId) renderFeedbackQuestionsInDrawer(getCurrentDrawerPartner());
+    }
+    function moveQuestion(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= crmData.questions.length) return;
+      const [item] = crmData.questions.splice(idx, 1);
+      crmData.questions.splice(target, 0, item);
+      persistState();
+      renderQuestionStudioList();
+      if (currentDrawerPartnerId) renderFeedbackQuestionsInDrawer(getCurrentDrawerPartner());
+    }
+    function deleteQuestion(idx) {
+      crmData.questions.splice(idx, 1);
+      persistState();
+      renderQuestionStudioList();
+      if (currentDrawerPartnerId) renderFeedbackQuestionsInDrawer(getCurrentDrawerPartner());
+      showToast('Question tile removed');
+    }
+    function addNewQuestionTile() {
+      const title = document.getElementById('newQTitle').value.trim();
+      const type = document.getElementById('newQType').value;
+      const opts = document.getElementById('newQOptions').value.trim();
+      if (!title) { showToast('Enter a question prompt', 'error'); return; }
+      const q = { id: 'q_' + Date.now(), title, type };
+      if (type === 'chips') {
+        q.options = opts ? opts.split(',').map(s => s.trim()).filter(Boolean) : ['Option 1', 'Option 2'];
+      }
+      crmData.questions.push(q);
+      document.getElementById('newQTitle').value = '';
+      document.getElementById('newQOptions').value = '';
+      persistState();
+      renderQuestionStudioList();
+      if (currentDrawerPartnerId) renderFeedbackQuestionsInDrawer(getCurrentDrawerPartner());
+      showToast('Question tile added');
+    }
+
+    /* =========================================================================
+       12. SUB-SECTION 4: REMINDERS
+       ========================================================================= */
+    function updateReminderBadge() {
+      const count = crmData.partners.filter(p => p.feedback?.q_ringback === 'Yes' && p.feedback?.reminder?.date && !p.feedback?.reminder?.done).length;
+      const badge = document.getElementById('navReminderBadge');
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderRemindersView() {
+      const buckets = { Overdue: [], 'Due Today': [], Upcoming: [], Completed: [] };
+      crmData.partners.forEach((p, idx) => {
+        const rem = p.feedback?.reminder;
+        if (!rem || !rem.date) return;
+        if (rem.done) { buckets.Completed.push({ p, idx, rem }); return; }
+        if (p.feedback?.q_ringback !== 'Yes') return;
+        if (rem.date < todayIso) buckets.Overdue.push({ p, idx, rem });
+        else if (rem.date === todayIso) buckets['Due Today'].push({ p, idx, rem });
+        else buckets.Upcoming.push({ p, idx, rem });
+      });
+
+      document.getElementById('remindersGrid').innerHTML = Object.entries(buckets).map(([title, items]) => `
+        <div class="lux-card rounded-2xl p-5 space-y-3.5">
+          <div class="flex items-center justify-between border-b border-champagne/70 dark:border-obsidian-border pb-3">
+            <h3 class="font-serif text-xl font-medium ${title === 'Overdue' && items.length ? 'text-red-600' : ''}">${title}</h3>
+            <span class="font-mono text-xs px-2.5 py-0.5 rounded-full bg-gold/15 text-gold">${items.length}</span>
+          </div>
+          ${items.length === 0
+            ? `<p class="text-xs text-taupe py-6 text-center">No ${title.toLowerCase()} callbacks.</p>`
+            : items.map(({ p, idx, rem }) => `
+                <div class="rounded-xl border border-champagne dark:border-obsidian-border p-3.5 space-y-2 hover:border-gold transition-colors">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="font-mono text-[11px] text-gold">#${formatIndex(idx)}</span>
+                      <h4 class="text-xs font-semibold">${escapeHtml(p.brandName)}</h4>
+                      <p class="text-[11px] text-taupe">${escapeHtml(rem.date)} · ${escapeHtml(rem.time || 'Anytime')} · Assigned: ${escapeHtml(rem.assignee || 'Rishanku')}</p>
+                    </div>
+                    ${renderTickBadge(p.labelId)}
+                  </div>
+                  ${rem.note ? `<p class="text-xs text-taupe dark:text-obsidian-muted">${escapeHtml(rem.note)}</p>` : ''}
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    ${!rem.done ? `
+                      <button onclick="markReminderDone('${p.id}')" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-medium hover:opacity-90">✓ Mark Done</button>
+                      <button onclick="snoozeReminder('${p.id}', 1)" class="px-3 py-1 rounded-full border border-champagne dark:border-obsidian-border text-[11px] hover:border-gold">Snooze +1d</button>
+                      <button onclick="snoozeReminder('${p.id}', 3)" class="px-3 py-1 rounded-full border border-champagne dark:border-obsidian-border text-[11px] hover:border-gold">Snooze +3d</button>
+                    ` : ''}
+                    <button onclick="openPartnerDrawer('${p.id}', 'feedback')" class="px-3 py-1 rounded-full border border-gold/50 text-gold text-[11px] hover:bg-gold hover:text-white transition">Open Call Feedback</button>
+                  </div>
+                </div>`).join('')}
+        </div>`).join('');
+    }
+
+    function markReminderDone(id) {
+      const p = crmData.partners.find(x => x.id === id);
+      if (!p?.feedback?.reminder) return;
+      p.feedback.reminder.done = true;
+      logActivity(`Completed callback reminder for ${p.brandName}`);
+      persistState();
+      renderRemindersView();
+      renderFeedbackTable();
+      showToast('Callback marked done');
+    }
+
+    function snoozeReminder(id, days) {
+      const p = crmData.partners.find(x => x.id === id);
+      if (!p?.feedback?.reminder) return;
+      const d = new Date((p.feedback.reminder.date || todayIso) + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      p.feedback.reminder.date = d.toISOString().slice(0, 10);
+      persistState();
+      renderRemindersView();
+      showToast(`Snoozed to ${p.feedback.reminder.date}`);
+    }
+
+    /* =========================================================================
+       13. SUB-SECTION 5: INSIGHTS & OUTREACH PIPELINE
+       ========================================================================= */
+    function setPipelineFilter(stage) {
+      activePipelineFilter = stage;
+      renderInsightsView();
+    }
+
+    function renderInsightsView() {
+      const total = crmData.partners.length;
+      const called = crmData.partners.filter(p => p.feedback?.lastCalled || p.feedback?.q_rating).length;
+      const rated = crmData.partners.filter(p => Number(p.feedback?.q_rating) > 0);
+      const avgRating = rated.length ? (rated.reduce((s, p) => s + Number(p.feedback.q_rating), 0) / rated.length).toFixed(1) : '0.0';
+      const callbacks = crmData.partners.filter(p => p.feedback?.q_ringback === 'Yes' && p.feedback?.reminder?.date && !p.feedback?.reminder?.done).length;
+
+      const kpis = [
+        { label: 'Total Partners', val: total, sub: 'Synced across Data & Map' },
+        { label: 'Calls Logged', val: called, sub: `${total ? Math.round((called / total) * 100) : 0}% outreach coverage` },
+        { label: 'Avg Rating', val: avgRating + '★', sub: `Across ${rated.length} rated calls` },
+        { label: 'Active Callbacks', val: callbacks, sub: 'Scheduled follow-ups' }
+      ];
+
+      document.getElementById('insightsKpiGrid').innerHTML = kpis.map((k, i) => `
+        <div class="lux-card stagger-item rounded-2xl p-5 space-y-1.5" style="animation-delay:${i * 55}ms">
+          <p class="text-[10px] uppercase tracking-[0.18em] text-taupe">${k.label}</p>
+          <p class="font-serif text-3xl sm:text-4xl font-semibold">${k.val}</p>
+          <p class="text-[11px] text-gold">${k.sub}</p>
+        </div>`).join('');
+
+      // Outreach Pipeline Strip
+      document.getElementById('pipelineStrip').innerHTML = PIPELINE_STAGES.map(st => {
+        const count = crmData.partners.filter(p => (p.outreachStage || 'New Lead') === st).length;
+        const active = activePipelineFilter === st;
+        return `
+          <button onclick="setPipelineFilter('${active ? 'All' : st}')"
+                  class="rounded-2xl p-4 text-left border transition-all ${
+                    active ? 'bg-charcoal dark:bg-gold text-alabaster dark:text-obsidian border-transparent shadow-md' : 'lux-card'
+                  }">
+            <p class="font-mono text-2xl font-semibold">${count}</p>
+            <p class="text-xs font-medium mt-1 opacity-85">${st}</p>
+          </button>`;
+      }).join('');
+
+      const filterList = document.getElementById('pipelineFilteredList');
+      const clearBtn = document.getElementById('clearPipelineFilterBtn');
+      if (activePipelineFilter !== 'All') {
+        clearBtn.classList.remove('hidden');
+        filterList.classList.remove('hidden');
+        const matches = crmData.partners.filter(p => (p.outreachStage || 'New Lead') === activePipelineFilter);
+        filterList.innerHTML = matches.length === 0
+          ? `<p class="text-xs text-taupe col-span-full py-2">No partners in "${activePipelineFilter}".</p>`
+          : matches.map(p => `
+              <div onclick="openPartnerDrawer('${p.id}', 'feedback')" class="p-3.5 rounded-xl border border-champagne dark:border-obsidian-border hover:border-gold cursor-pointer flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold truncate">${escapeHtml(p.brandName)}</p>
+                  <p class="text-[11px] text-taupe">${escapeHtml(p.city || '')}</p>
+                </div>
+                ${renderTickBadge(p.labelId)}
+              </div>`).join('');
+      } else {
+        clearBtn.classList.add('hidden');
+        filterList.classList.add('hidden');
+      }
+
+      // Label Distribution Donut SVG
+      let offset = 0;
+      const circ = 2 * Math.PI * 52;
+      const segs = crmData.labels.map(lbl => {
+        const count = crmData.partners.filter(p => p.labelId === lbl.id).length;
+        const dash = total ? (count / total) * circ : 0;
+        const seg = `<circle cx="70" cy="70" r="52" fill="none" stroke="${lbl.color}" stroke-width="16" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 70 70)"/>`;
+        offset += dash;
+        return { lbl, count, seg };
+      });
+      document.getElementById('labelDonutContainer').innerHTML = `
+        <div class="relative w-36 h-36 flex items-center justify-center">
+          <svg viewBox="0 0 140 140" class="w-full h-full">
+            <circle cx="70" cy="70" r="52" fill="none" stroke="rgba(184,147,90,0.14)" stroke-width="16"/>
+            ${segs.map(s => s.seg).join('')}
+          </svg>
+          <div class="absolute text-center">
+            <p class="font-mono text-xl font-bold">${total}</p>
+            <p class="text-[10px] uppercase text-taupe">Total</p>
+          </div>
+        </div>
+        <div class="w-full space-y-2">
+          ${segs.map(s => `
+            <div class="flex items-center justify-between text-xs">
+              <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${s.lbl.color}"></span>${escapeHtml(s.lbl.name)}</span>
+              <span class="font-mono font-semibold">${s.count}</span>
+            </div>`).join('')}
+        </div>`;
+
+      // Top Jewellery Hubs Bar Chart
+      const cityCounts = {};
+      crmData.partners.forEach(p => { if (p.city) cityCounts[p.city] = (cityCounts[p.city] || 0) + 1; });
+      const topCities = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const maxC = topCities[0]?.[1] || 1;
+      document.getElementById('citiesBarContainer').innerHTML = topCities.map(([c, n]) => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs"><span>${escapeHtml(c)}</span><span class="font-mono text-gold">${n}</span></div>
+          <div class="h-2 rounded-full bg-champagne/60 dark:bg-obsidian-border overflow-hidden">
+            <div class="h-full rounded-full bg-gold" style="width:${(n / maxC) * 100}%"></div>
+          </div>
+        </div>`).join('') || `<p class="text-xs text-taupe">No cities logged yet.</p>`;
+
+      // Call Rating Distribution
+      const ratings = [5, 4, 3, 2, 1].map(star => ({
+        star,
+        count: crmData.partners.filter(p => Number(p.feedback?.q_rating) === star).length
+      }));
+      const maxR = Math.max(...ratings.map(r => r.count), 1);
+      document.getElementById('ratingsChartContainer').innerHTML = ratings.map(r => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs"><span class="text-gold">${'★'.repeat(r.star)}</span><span class="font-mono">${r.count}</span></div>
+          <div class="h-2 rounded-full bg-champagne/60 dark:bg-obsidian-border overflow-hidden">
+            <div class="h-full rounded-full bg-charcoal dark:bg-gold" style="width:${(r.count / maxR) * 100}%"></div>
+          </div>
+        </div>`).join('');
+
+      // Shared Activity Log
+      const acts = crmData.activity || [];
+      document.getElementById('activityFeedList').innerHTML = acts.slice(0, 10).map(a => `
+        <div class="py-3 flex items-center justify-between gap-3 text-xs">
+          <p><strong class="text-gold">${escapeHtml(a.by)}</strong> · ${escapeHtml(a.text)}</p>
+          <span class="text-[11px] text-taupe shrink-0">${escapeHtml(a.time)}</span>
+        </div>`).join('') || `<p class="text-xs text-taupe py-4">No recent activity.</p>`;
+    }
+
+    /* =========================================================================
+       14. GITHUB SYNC & EXPORT MODAL
+       ========================================================================= */
+    function openSyncModal() { document.getElementById('syncModalBackdrop').classList.add('open'); }
+    function closeSyncModal() { document.getElementById('syncModalBackdrop').classList.remove('open'); }
+    function switchSyncTab(t) {
+      ['github', 'json', 'export'].forEach(k => {
+        document.getElementById('syncTab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== t);
+      });
+      document.querySelectorAll('.sync-tab').forEach(b => {
+        const active = b.dataset.synctab === t;
+        b.classList.toggle('border-gold', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('text-taupe', !active);
+      });
+    }
+    function getGhCfg() {
+      const cfg = {
+        user: document.getElementById('ghUser').value.trim(),
+        repo: document.getElementById('ghRepo').value.trim(),
+        branch: document.getElementById('ghBranch').value.trim() || 'main',
+        path: document.getElementById('ghPath').value.trim() || 'crm-data.json',
+        token: document.getElementById('ghToken').value.trim()
+      };
+      localStorage.setItem(GH_KEY, JSON.stringify(cfg));
+      return cfg;
+    }
+    function setGhStatus(msg, isErr = false) {
+      const el = document.getElementById('ghStatusMsg');
+      el.textContent = msg;
+      el.className = `text-xs px-3.5 py-2.5 rounded-xl ${isErr ? 'bg-red-500/10 text-red-600 border border-red-500/20' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20'}`;
+      el.classList.remove('hidden');
+    }
+    function utf8ToB64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+    function b64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\n/g, ''));
+      return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+    }
+    async function pushToGitHub() {
+      const cfg = getGhCfg();
+      if (!cfg.user || !cfg.repo || !cfg.token) return setGhStatus('Enter GitHub Username, Repository, and Token.', true);
+      setGhStatus('Pushing crm-data.json to GitHub...');
+      const url = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${cfg.path}`;
+      const headers = { 'Authorization': `Bearer ${cfg.token}`, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
+      try {
+        let sha;
+        const getRes = await fetch(`${url}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+        if (getRes.ok) sha = (await getRes.json()).sha;
+        crmData.updatedAt = new Date().toISOString();
+        const putRes = await fetch(url, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: `CRM update by ${activeEditor} (${new Date().toLocaleDateString()})`,
+            content: utf8ToB64(JSON.stringify(crmData, null, 2)),
+            branch: cfg.branch,
+            ...(sha ? { sha } : {})
+          })
+        });
+        if (!putRes.ok) throw new Error((await putRes.json().catch(() => ({}))).message || `HTTP ${putRes.status}`);
+        document.getElementById('unsavedDot').classList.add('hidden');
+        logActivity(`Pushed ${cfg.path} to GitHub`);
+        persistState(false);
+        setGhStatus(`Pushed ${cfg.path} to ${cfg.user}/${cfg.repo} successfully!`);
+        showToast('Synced to GitHub!');
+      } catch (err) {
+        setGhStatus(`Push failed: ${err.message}`, true);
+      }
+    }
+    async function pullFromGitHub() {
+      const cfg = getGhCfg();
+      if (!cfg.user || !cfg.repo) return setGhStatus('Enter GitHub Username and Repository.', true);
+      setGhStatus('Pulling latest crm-data.json...');
+      const url = `https://api.github.com/repos/${cfg.user}/${cfg.repo}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`;
+      const headers = { 'Accept': 'application/vnd.github+json' };
+      if (cfg.token) headers['Authorization'] = `Bearer ${cfg.token}`;
+      try {
+        const res = await fetch(url, { headers, cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const parsed = JSON.parse(b64ToUtf8((await res.json()).content));
+        if (!parsed.partners) throw new Error('Invalid crm-data.json');
+        crmData = parsed;
+        document.getElementById('unsavedDot').classList.add('hidden');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(crmData));
+        renderAllViews();
+        setGhStatus('Pulled latest CRM data from GitHub!');
+        showToast('Ledger updated from GitHub');
+      } catch (err) {
+        setGhStatus(`Pull failed: ${err.message}`, true);
+      }
+    }
+    function downloadJsonBackup() {
+      triggerDownload(new Blob([JSON.stringify(crmData, null, 2)], { type: 'application/json' }), 'crm-data.json');
+      showToast('Downloaded crm-data.json');
+    }
+    function importJsonBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.partners) throw new Error();
+          crmData = parsed;
+          persistState();
+          renderAllViews();
+          closeSyncModal();
+          showToast('CRM data imported');
+        } catch (_) { showToast('Invalid JSON file', 'error'); }
+      };
+      r.readAsText(file);
+      e.target.value = '';
+    }
+    function exportCsv() {
+      const rows = [['Index', 'Brand Name', 'Label', 'Contact', 'Website', 'Instagram', 'City', 'Market', 'Outreach Stage', 'Call Vibe', 'Rating', 'Ring Back', 'Last Called']];
+      crmData.partners.forEach((p, i) => {
+        rows.push([
+          formatIndex(i), p.brandName, getLabel(p.labelId).name, p.contactPerson,
+          p.website, normalizeIgHandle(p.instagram), p.city, p.market, p.outreachStage,
+          p.feedback?.q_call_vibe || '', p.feedback?.q_rating || '', p.feedback?.q_ringback || '', p.feedback?.lastCalled || ''
+        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`));
+      });
+      triggerDownload(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8' }), 'atelier-aurum-partners.csv');
+      showToast('Exported CSV spreadsheet');
+    }
+    function exportStandaloneHtml() {
+      const html = ('<!DOCTYPE html>\n' + document.documentElement.outerHTML)
+        .replace(/\/\*__CRM_DATA_START__\*\/[\s\S]*?\/\*__CRM_DATA_END__\*\//, `/*__CRM_DATA_START__*/${JSON.stringify(crmData, null, 2)}/*__CRM_DATA_END__*/`);
+      triggerDownload(new Blob([html], { type: 'text/html;charset=utf-8' }), 'crm.html');
+      showToast('Exported standalone crm.html');
+    }
+    function resetToSampleData() {
+      openConfirm('Reset Sample Data', 'Restore the 8 pre-loaded sample partners and default call questions?', () => {
+        crmData = JSON.parse(JSON.stringify(DEFAULT_CRM_DATA));
+        persistState();
+        renderAllViews();
+        closeSyncModal();
+        showToast('Sample data restored');
+      });
+    }
+    function clearAllPartners() {
+      openConfirm('Clear All Partners', 'Remove all partner entries so you can start with an empty ledger?', () => {
+        crmData.partners = [];
+        persistState();
+        renderAllViews();
+        closeSyncModal();
+        showToast('Ledger cleared');
+      });
+    }
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    /* =========================================================================
+       15. UTILITIES: CONFIRM MODAL, TOASTS & ESCAPING
+       ========================================================================= */
+    function openConfirm(title, msg, cb) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMsg').textContent = msg;
+      confirmCallback = cb;
+      document.getElementById('confirmModalBackdrop').classList.add('open');
+    }
+    function resolveConfirm(ok) {
+      document.getElementById('confirmModalBackdrop').classList.remove('open');
+      if (ok && typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    }
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-full shadow-lg text-xs font-medium border backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${
+        type === 'error' ? 'bg-red-600 text-white border-red-500' : 'bg-charcoal/95 dark:bg-obsidian-card/95 text-alabaster dark:text-obsidian-ink border-gold/40'
+      }`;
+      el.textContent = msg;
+      box.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 350);
+      }, 2600);
+    }
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/'/g, '&#39;');
+    }
+
+    function renderAllViews() {
+      renderDataTable();
+      renderFeedbackTable();
+      updateReminderBadge();
+      if (activeTab === 'map') { renderMapLabelFilters(); renderMapMarkers(); }
+      if (activeTab === 'reminders') renderRemindersView();
+      if (activeTab === 'insights') renderInsightsView();
+    }
+
+    window.addEventListener('DOMContentLoaded', bootApp);
+  </script>
+</body>
+</html>
