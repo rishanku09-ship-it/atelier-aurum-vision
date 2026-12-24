@@ -1,0 +1,377 @@
+{
+  "updatedAt": "2026-12-24T02:17:20.631Z",
+  "labels": [
+    {
+      "id": "wholesaler",
+      "name": "Wholesaler",
+      "color": "#DC2626",
+      "locked": true
+    },
+    {
+      "id": "retailer",
+      "name": "Retailer",
+      "color": "#2563EB",
+      "locked": true
+    },
+    {
+      "id": "karigar",
+      "name": "Karigar / Manufacturer",
+      "color": "#D97706",
+      "locked": false
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_call_vibe",
+      "title": "How were they on the call?",
+      "type": "chips",
+      "options": [
+        "Warm & Welcoming",
+        "Professional",
+        "Busy / Rushed",
+        "Cold",
+        "No Answer"
+      ]
+    },
+    {
+      "id": "q_rating",
+      "title": "Overall Partner Rating",
+      "type": "rating"
+    },
+    {
+      "id": "q_moq_margin",
+      "title": "MOQ, Catalog & Margin Notes",
+      "type": "text"
+    },
+    {
+      "id": "q_ringback",
+      "title": "Would they like us to ring back?",
+      "type": "yesno_reminder"
+    },
+    {
+      "id": "q_takeaways",
+      "title": "Key Takeaways & Next Steps",
+      "type": "textarea"
+    }
+  ],
+  "partners": [
+    {
+      "id": "p-1",
+      "brandName": "Khandelwal Heritage Jewels",
+      "contactPerson": "Rajesh Khandelwal",
+      "specialty": "Kundan, Meenakari & Polki Sets",
+      "notes": "Direct Jaipur wholesale house with 25-pc festive MOQ.",
+      "labelId": "wholesaler",
+      "website": "https://khandelwalheritage.example.com",
+      "instagram": "@khandelwal_johari",
+      "mapsUrl": "https://www.google.com/maps/place/Johari+Bazaar,+Jaipur/@26.9196,75.8260,16z",
+      "city": "Jaipur",
+      "market": "Johari Bazaar",
+      "state": "Rajasthan",
+      "lat": 26.9196,
+      "lng": 75.826,
+      "outreachStage": "Interested",
+      "updatedAt": "2026-12-23T10:30:00.000Z",
+      "feedback": {
+        "q_call_vibe": "Warm & Welcoming",
+        "q_rating": 5,
+        "q_moq_margin": "25 pcs MOQ · 38% margin on festive chokers",
+        "q_ringback": "Yes",
+        "q_takeaways": "Requested WhatsApp lookbook PDF before Friday dispatch.",
+        "reminder": {
+          "date": "2026-12-24",
+          "time": "17:00",
+          "priority": "High",
+          "assignee": "Rishanku",
+          "note": "Send Kundan rate sheet & confirm 12-pc sample box",
+          "done": false
+        },
+        "lastCalled": "2026-12-24",
+        "history": [
+          {
+            "id": "h-1",
+            "date": "Today · 11:15 AM",
+            "by": "Rishanku",
+            "rating": 5,
+            "vibe": "Warm & Welcoming",
+            "notes": "Very receptive to bridal choker collaboration."
+          }
+        ]
+      }
+    },
+    {
+      "id": "p-2",
+      "brandName": "Zaveri Aura Studio",
+      "contactPerson": "Meera Shah",
+      "specialty": "18k Anti-Tarnish & Minimalist Gold",
+      "notes": "Modern Bandra + Zaveri Bazaar retail boutique.",
+      "labelId": "retailer",
+      "website": "https://zaveriaura.example.com",
+      "instagram": "@zaveriaura.mumbai",
+      "mapsUrl": "https://www.google.com/maps/place/Zaveri+Bazaar,+Mumbai/@18.9515,72.8322,16z",
+      "city": "Mumbai",
+      "market": "Zaveri Bazaar",
+      "state": "Maharashtra",
+      "lat": 18.9515,
+      "lng": 72.8322,
+      "outreachStage": "Sample Requested",
+      "updatedAt": "2026-12-23T09:10:00.000Z",
+      "feedback": {
+        "q_call_vibe": "Warm & Welcoming",
+        "q_rating": 5,
+        "q_moq_margin": "15 pcs MOQ · Loves studio product photos included",
+        "q_ringback": "Yes",
+        "q_takeaways": "Dispatched sample kit; ring back tomorrow to confirm first order.",
+        "reminder": {
+          "date": "2026-12-25",
+          "time": "12:30",
+          "priority": "High",
+          "assignee": "Aaniya",
+          "note": "Follow up on sample box delivery & first order SKUs",
+          "done": false
+        },
+        "lastCalled": "2026-12-24",
+        "history": [
+          {
+            "id": "h-2",
+            "date": "Today · 10:05 AM",
+            "by": "Aaniya",
+            "rating": 5,
+            "vibe": "Warm & Welcoming",
+            "notes": "Loved our 18k PVD hoops and snake chains."
+          }
+        ]
+      }
+    },
+    {
+      "id": "p-3",
+      "brandName": "Chandni Couture Imitations",
+      "contactPerson": "Vikram Malhotra",
+      "specialty": "AD / CZ Bridal & Cocktail Sets",
+      "notes": "High-volume North India wedding distributor.",
+      "labelId": "wholesaler",
+      "website": "https://chandnicouture.example.com",
+      "instagram": "@chandnicouture_delhi",
+      "mapsUrl": "https://www.google.com/maps/place/Chandni+Chowk,+Delhi/@28.6562,77.2300,16z",
+      "city": "Delhi",
+      "market": "Chandni Chowk",
+      "state": "Delhi",
+      "lat": 28.6562,
+      "lng": 77.23,
+      "outreachStage": "Cold Called",
+      "updatedAt": "2026-12-22T16:00:00.000Z",
+      "feedback": {
+        "q_call_vibe": "Professional",
+        "q_rating": 4,
+        "q_moq_margin": "Negotiating 100+ pc tier slab",
+        "q_ringback": "Yes",
+        "q_takeaways": "Share revised AD bridal necklace pricing.",
+        "reminder": {
+          "date": "2026-12-23",
+          "time": "15:00",
+          "priority": "Medium",
+          "assignee": "Rishanku",
+          "note": "Send updated 100-pc AD slab rates",
+          "done": false
+        },
+        "lastCalled": "2026-12-23",
+        "history": []
+      }
+    },
+    {
+      "id": "p-4",
+      "brandName": "Soni Artisan Foundry",
+      "contactPerson": "Harish Soni",
+      "specialty": "Brass Casting & 2.5 Micron Gold Plating",
+      "notes": "Reliable 12-day turnaround for custom brass molds.",
+      "labelId": "karigar",
+      "website": "https://sonifoundry.example.com",
+      "instagram": "@soni_rajkot_craft",
+      "mapsUrl": "",
+      "city": "Rajkot",
+      "market": "Soni Bazaar",
+      "state": "Gujarat",
+      "lat": 22.3039,
+      "lng": 70.8022,
+      "outreachStage": "Active Partner",
+      "updatedAt": "2026-12-22T18:00:00.000Z",
+      "feedback": {
+        "q_call_vibe": "Warm & Welcoming",
+        "q_rating": 5,
+        "q_moq_margin": "Best plating rate in Rajkot · 25 pcs custom MOQ",
+        "q_ringback": "No",
+        "q_takeaways": "Active production partner for Q1 launch.",
+        "reminder": {
+          "date": "",
+          "time": "",
+          "priority": "Low",
+          "assignee": "Rishanku",
+          "note": "",
+          "done": true
+        },
+        "lastCalled": "2026-12-23",
+        "history": []
+      }
+    },
+    {
+      "id": "p-5",
+      "brandName": "Surat Solitaire Craft",
+      "contactPerson": "Dinesh Patel",
+      "specialty": "AAA Cubic Zirconia & Tennis Bracelets",
+      "notes": "Factory-direct stone setting unit.",
+      "labelId": "wholesaler",
+      "website": "https://suratsolitaire.example.com",
+      "instagram": "@suratsolitaire.b2b",
+      "mapsUrl": "",
+      "city": "Surat",
+      "market": "Mahidharpura",
+      "state": "Gujarat",
+      "lat": 21.1702,
+      "lng": 72.8311,
+      "outreachStage": "Cold Called",
+      "updatedAt": "2026-12-21T12:00:00.000Z",
+      "feedback": {
+        "q_call_vibe": "Busy / Rushed",
+        "q_rating": 3,
+        "q_moq_margin": "50 pcs MOQ",
+        "q_ringback": "No",
+        "q_takeaways": "Asked to WhatsApp catalog after 5 PM.",
+        "reminder": {
+          "date": "",
+          "time": "",
+          "priority": "Low",
+          "assignee": "Rishanku",
+          "note": "",
+          "done": false
+        },
+        "lastCalled": "2026-12-20",
+        "history": []
+      }
+    },
+    {
+      "id": "p-6",
+      "brandName": "Bengal Filigree House",
+      "contactPerson": "Subrata Sen",
+      "specialty": "Gold-Plated Filigree & Temple Jewellery",
+      "notes": "East India wholesale hub.",
+      "labelId": "wholesaler",
+      "website": "https://bengalfiligree.example.com",
+      "instagram": "@bengalfiligree.kol",
+      "mapsUrl": "",
+      "city": "Kolkata",
+      "market": "Burrabazar",
+      "state": "West Bengal",
+      "lat": 22.5816,
+      "lng": 88.3536,
+      "outreachStage": "New Lead",
+      "updatedAt": "2026-12-20T10:00:00.000Z",
+      "feedback": {
+        "q_call_vibe": "",
+        "q_rating": 0,
+        "q_moq_margin": "",
+        "q_ringback": "",
+        "q_takeaways": "",
+        "reminder": {
+          "date": "",
+          "time": "",
+          "priority": "Medium",
+          "assignee": "Aaniya",
+          "note": "",
+          "done": false
+        },
+        "lastCalled": "",
+        "history": []
+      }
+    },
+    {
+      "id": "p-7",
+      "brandName": "Manek Aura Boutique",
+      "contactPerson": "Kavita Desai",
+      "specialty": "Oxidised Silver & Navratri Statement Pieces",
+      "notes": "Strong Instagram retail presence in Gujarat.",
+      "labelId": "retailer",
+      "website": "https://manekaura.example.com",
+      "instagram": "@manekaura.ahm",
+      "mapsUrl": "",
+      "city": "Ahmedabad",
+      "market": "Manek Chowk",
+      "state": "Gujarat",
+      "lat": 23.0225,
+      "lng": 72.5714,
+      "outreachStage": "Interested",
+      "updatedAt": "2026-12-22T11:00:00.000Z",
+      "feedback": {
+        "q_call_vibe": "Professional",
+        "q_rating": 4,
+        "q_moq_margin": "15 pcs per design",
+        "q_ringback": "No",
+        "q_takeaways": "Reviewing our festive brass lookbook.",
+        "reminder": {
+          "date": "",
+          "time": "",
+          "priority": "Low",
+          "assignee": "Aaniya",
+          "note": "",
+          "done": false
+        },
+        "lastCalled": "2026-12-21",
+        "history": []
+      }
+    },
+    {
+      "id": "p-8",
+      "brandName": "Nizam Pearls & Bangles",
+      "contactPerson": "Farhan Siddiqui",
+      "specialty": "Hyderabadi Pearl Chokers & Lac Bangles",
+      "notes": "Heritage showroom near Charminar.",
+      "labelId": "retailer",
+      "website": "https://nizampearls.example.com",
+      "instagram": "@nizampearls_hyd",
+      "mapsUrl": "",
+      "city": "Hyderabad",
+      "market": "Laad Bazaar",
+      "state": "Telangana",
+      "lat": 17.3616,
+      "lng": 78.4747,
+      "outreachStage": "New Lead",
+      "updatedAt": "2026-12-19T11:00:00.000Z",
+      "feedback": {
+        "q_call_vibe": "",
+        "q_rating": 0,
+        "q_moq_margin": "",
+        "q_ringback": "",
+        "q_takeaways": "",
+        "reminder": {
+          "date": "",
+          "time": "",
+          "priority": "Medium",
+          "assignee": "Rishanku",
+          "note": "",
+          "done": false
+        },
+        "lastCalled": "",
+        "history": []
+      }
+    }
+  ],
+  "activity": [
+    {
+      "id": "a-1",
+      "by": "Aaniya",
+      "time": "Today · 10:05 AM",
+      "text": "Logged 5★ cold call with Zaveri Aura Studio (Mumbai)"
+    },
+    {
+      "id": "a-2",
+      "by": "Rishanku",
+      "time": "Today · 11:15 AM",
+      "text": "Scheduled callback for Khandelwal Heritage Jewels (Jaipur)"
+    },
+    {
+      "id": "a-3",
+      "by": "Rishanku",
+      "time": "Yesterday · 6:00 PM",
+      "text": "Added Karigar / Manufacturer label & linked Soni Artisan Foundry"
+    }
+  ]
+}
