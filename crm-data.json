@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T16:41:06.550Z",
+  "updatedAt": "2026-12-25T16:42:44.238Z",
   "labels": [
     {
       "id": "wholesaler",
@@ -54,44 +54,20 @@
       "type": "textarea"
     }
   ],
-  "partners": [
-    {
-      "id": "p-1798216828634",
-      "brandName": "New Jewellery Partner",
-      "contactPerson": "",
-      "specialty": "",
-      "notes": "",
-      "labelId": "wholesaler",
-      "website": "",
-      "instagram": "",
-      "mapsUrl": "",
-      "city": "Jaipur",
-      "market": "Johari Bazaar",
-      "state": "Rajasthan",
-      "lat": 26.9196,
-      "lng": 75.826,
-      "outreachStage": "New Lead",
-      "updatedAt": "2026-12-25T16:40:28.634Z",
-      "feedback": {
-        "q_call_vibe": "",
-        "q_rating": 0,
-        "q_moq_margin": "",
-        "q_ringback": "",
-        "q_takeaways": "",
-        "reminder": {
-          "date": "",
-          "time": "",
-          "priority": "Medium",
-          "assignee": "Rishanku",
-          "note": "",
-          "done": false
-        },
-        "lastCalled": "",
-        "history": []
-      }
-    }
-  ],
+  "partners": [],
   "activity": [
+    {
+      "id": "act-1798216958065",
+      "by": "Rishanku",
+      "time": "Today · 08:42 AM",
+      "text": "Deleted partner \"New Jewellery Partner\""
+    },
+    {
+      "id": "act-1798216867611",
+      "by": "Rishanku",
+      "time": "Today · 08:41 AM",
+      "text": "Pushed crm-data.json to GitHub"
+    },
     {
       "id": "act-1798216828634",
       "by": "Rishanku",
