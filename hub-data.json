@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T16:34:40.630Z",
+  "updatedAt": "2026-12-25T16:36:01.210Z",
   "categories": [
     "Core Suite",
     "Google Workspace",
@@ -11,7 +11,7 @@
       "id": "g-launch",
       "label": "Target Launch",
       "type": "countdown",
-      "targetDate": "2027-03-15",
+      "targetDate": "2027-01-24",
       "value": "",
       "meta": "",
       "url": "./index.html"
