@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T12:45:55.447Z",
+  "updatedAt": "2026-12-26T12:48:23.631Z",
   "labels": [
     {
       "id": "wholesaler",
@@ -54,79 +54,20 @@
       "type": "textarea"
     }
   ],
-  "partners": [
+  "partners": [],
+  "activity": [
     {
-      "id": "p-1798288657587",
-      "brandName": "R",
-      "contactPerson": "",
-      "specialty": "",
-      "notes": "",
-      "labelId": "wholesaler",
-      "website": "",
-      "instagram": "",
-      "mapsUrl": "",
-      "city": "Jaipur",
-      "market": "Johari Bazaar",
-      "state": "Rajasthan",
-      "lat": 26.9196,
-      "lng": 75.826,
-      "outreachStage": "New Lead",
-      "updatedAt": "2026-12-26T12:37:42.451Z",
-      "feedback": {
-        "q_call_vibe": "",
-        "q_rating": 0,
-        "q_moq_margin": "",
-        "q_ringback": "",
-        "q_takeaways": "",
-        "reminder": {
-          "date": "",
-          "time": "",
-          "priority": "Medium",
-          "assignee": "Rishanku",
-          "note": "",
-          "done": false
-        },
-        "lastCalled": "",
-        "history": []
-      }
+      "id": "act-1798289295577",
+      "by": "Aaniya",
+      "time": "Today · 04:48 AM",
+      "text": "Deleted partner \"New Jewellery Partner\""
     },
     {
-      "id": "p-1798289145078",
-      "brandName": "New Jewellery Partner",
-      "contactPerson": "",
-      "specialty": "",
-      "notes": "",
-      "labelId": "wholesaler",
-      "website": "",
-      "instagram": "",
-      "mapsUrl": "",
-      "city": "Jaipur",
-      "market": "Johari Bazaar",
-      "state": "Rajasthan",
-      "lat": 26.9196,
-      "lng": 75.826,
-      "outreachStage": "New Lead",
-      "updatedAt": "2026-12-26T12:45:45.078Z",
-      "feedback": {
-        "q_call_vibe": "",
-        "q_rating": 0,
-        "q_moq_margin": "",
-        "q_ringback": "",
-        "q_takeaways": "",
-        "reminder": {
-          "date": "",
-          "time": "",
-          "priority": "Medium",
-          "assignee": "Aaniya",
-          "note": "",
-          "done": false
-        },
-        "lastCalled": "",
-        "history": []
-      }
-    }
-  ],
-  "activity": [
+      "id": "act-1798289290635",
+      "by": "Aaniya",
+      "time": "Today · 04:48 AM",
+      "text": "Deleted partner \"R\""
+    },
     {
       "id": "act-1798289145079",
       "by": "Aaniya",
