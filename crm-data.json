@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T16:42:44.238Z",
+  "updatedAt": "2026-12-26T12:40:44.368Z",
   "labels": [
     {
       "id": "wholesaler",
@@ -54,8 +54,50 @@
       "type": "textarea"
     }
   ],
-  "partners": [],
+  "partners": [
+    {
+      "id": "p-1798288830196",
+      "brandName": "New Jewellery Partner",
+      "contactPerson": "",
+      "specialty": "",
+      "notes": "",
+      "labelId": "wholesaler",
+      "website": "",
+      "instagram": "",
+      "mapsUrl": "",
+      "city": "Jaipur",
+      "market": "Johari Bazaar",
+      "state": "Rajasthan",
+      "lat": 26.9196,
+      "lng": 75.826,
+      "outreachStage": "New Lead",
+      "updatedAt": "2026-12-26T12:40:30.196Z",
+      "feedback": {
+        "q_call_vibe": "",
+        "q_rating": 0,
+        "q_moq_margin": "",
+        "q_ringback": "",
+        "q_takeaways": "",
+        "reminder": {
+          "date": "",
+          "time": "",
+          "priority": "Medium",
+          "assignee": "Aaniya",
+          "note": "",
+          "done": false
+        },
+        "lastCalled": "",
+        "history": []
+      }
+    }
+  ],
   "activity": [
+    {
+      "id": "act-1798288830197",
+      "by": "Aaniya",
+      "time": "Today · 04:40 AM",
+      "text": "Added new partner \"New Jewellery Partner\""
+    },
     {
       "id": "act-1798216958065",
       "by": "Rishanku",
